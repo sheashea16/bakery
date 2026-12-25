@@ -1,0 +1,23 @@
+# Copy this file to start a recipe. Every recipe has this shape and nothing else:
+# the checker refuses a field it does not know. A recipe is data. It never runs code.
+
+name = "my-recipe"
+about = "One line: what this recipe protects."
+
+[[rule]]
+name = "short-name"
+why = "What goes wrong without it."
+fix = "What to do instead. This is the message the agent reads."
+mode = "trial"              # trial only reports. block refuses the change.
+check = "pattern"           # pattern, a folder check, or judgment. See README.
+files = "**/*.py"           # only for pattern
+find = 'bad_call\('         # only for pattern: a regular expression
+
+# The checker runs every rule on its own examples.
+# It must flag the bad one and stay quiet on the good one.
+bad = '''
+bad_call()
+'''
+good = '''
+good_call()
+'''

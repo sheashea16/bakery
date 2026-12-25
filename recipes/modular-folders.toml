@@ -1,0 +1,135 @@
+name = "modular-folders"
+about = "Each folder does one job, and the feature map says who may use what."
+
+[[rule]]
+name = "map-is-true"
+why = "A map that disagrees with the code sends people and agents to the wrong place."
+fix = "Give the file a feature in bakery.toml, or remove the permission nobody uses."
+mode = "block"
+check = "map-is-true"
+bad = '''
+# file: bakery.toml
+[[feature]]
+name = "cart"
+does = "Holds what a shopper picked."
+owns = ["shop/cart/"]
+# file: shop/cart/items.py
+# file: shop/coupons.py
+'''
+good = '''
+# file: bakery.toml
+[[feature]]
+name = "cart"
+does = "Holds what a shopper picked."
+owns = ["shop/cart/"]
+# file: shop/cart/items.py
+'''
+
+[[rule]]
+name = "only-allowed-uses"
+why = "When any feature can use any other, one change breaks things far away."
+fix = "Move the code to the feature that owns it. If the use is right, add it to `uses` in bakery.toml so a person sees the new link."
+mode = "block"
+check = "only-allowed-uses"
+bad = '''
+# file: bakery.toml
+[[feature]]
+name = "cart"
+does = "Holds what a shopper picked."
+owns = ["shop/cart.py"]
+[[feature]]
+name = "payments"
+does = "Takes the money."
+owns = ["shop/payments.py"]
+# file: shop/payments.py
+# file: shop/cart.py
+from shop.payments import charge
+'''
+good = '''
+# file: bakery.toml
+[[feature]]
+name = "cart"
+does = "Holds what a shopper picked."
+owns = ["shop/cart.py"]
+uses = ["payments"]
+[[feature]]
+name = "payments"
+does = "Takes the money."
+owns = ["shop/payments.py"]
+# file: shop/payments.py
+# file: shop/cart.py
+from shop.payments import charge
+'''
+
+[[rule]]
+name = "no-circles"
+why = "Features that need each other cannot be understood, tested or changed alone."
+fix = "Move the shared part into a feature both can use, or pass the value in instead of importing it."
+mode = "block"
+check = "no-circles"
+bad = '''
+# file: bakery.toml
+[[feature]]
+name = "cart"
+does = "Holds what a shopper picked."
+owns = ["shop/cart.py"]
+uses = ["payments"]
+[[feature]]
+name = "payments"
+does = "Takes the money."
+owns = ["shop/payments.py"]
+uses = ["cart"]
+'''
+good = '''
+# file: bakery.toml
+[[feature]]
+name = "cart"
+does = "Holds what a shopper picked."
+owns = ["shop/cart.py"]
+uses = ["payments"]
+[[feature]]
+name = "payments"
+does = "Takes the money."
+owns = ["shop/payments.py"]
+'''
+
+[[rule]]
+name = "front-doors"
+why = "Code that reaches inside a feature breaks when its insides move."
+fix = "Import from the feature's front door. If the thing you need is missing there, export it there."
+mode = "block"
+check = "front-doors"
+bad = '''
+# file: bakery.toml
+[[feature]]
+name = "cart"
+does = "Holds what a shopper picked."
+owns = ["shop/cart.py"]
+uses = ["payments"]
+[[feature]]
+name = "payments"
+does = "Takes the money."
+owns = ["shop/payments/"]
+front_door = ["shop/payments/__init__.py"]
+# file: shop/payments/__init__.py
+# file: shop/payments/ledger.py
+# file: shop/cart.py
+from shop.payments.ledger import rows
+'''
+good = '''
+# file: bakery.toml
+[[feature]]
+name = "cart"
+does = "Holds what a shopper picked."
+owns = ["shop/cart.py"]
+uses = ["payments"]
+[[feature]]
+name = "payments"
+does = "Takes the money."
+owns = ["shop/payments/"]
+front_door = ["shop/payments/__init__.py"]
+# file: shop/payments/__init__.py
+# file: shop/payments/ledger.py
+# file: shop/cart.py
+from shop.payments import rows
+'''

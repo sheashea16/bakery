@@ -1,0 +1,29 @@
+name = "proof"
+about = "A change is done when it has been seen working."
+
+[[rule]]
+name = "shown-working"
+why = "Passing tests say the code runs. They do not say it does what was asked."
+fix = "Use the feature the way a person would, before and after the change, and attach both."
+mode = "trial"
+check = "judgment"
+bad = '''
+"All tests pass."
+'''
+good = '''
+Before: the export button does nothing (screenshot).
+After: the file downloads and opens (screenshot).
+'''
+
+[[rule]]
+name = "simplest-thing"
+why = "Code nobody needed still has to be read, tested and copied."
+fix = "Remove the option, layer or file that the request did not ask for."
+mode = "trial"
+check = "judgment"
+bad = '''
+A settings system added for one fixed value.
+'''
+good = '''
+One named constant.
+'''

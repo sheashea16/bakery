@@ -1,0 +1,74 @@
+name = "no-shortcuts"
+about = "Catches the quick ways to look finished."
+
+[[rule]]
+name = "no-silenced-warnings"
+why = "A silenced warning hides the problem and teaches the next agent to hide it too."
+fix = "Fix what the warning is about. Remove the comment that silences it."
+mode = "block"
+check = "pattern"
+files = "**/*.py"
+find = '#\s*(noqa|type:\s*ignore|pragma:\s*no cover|pylint:\s*disable)'
+bad = '''
+import os  # noqa
+'''
+good = '''
+import os
+print(os.name)
+'''
+
+[[rule]]
+name = "no-swallowed-errors"
+why = "An error that is caught and dropped turns a clear failure into a mystery."
+fix = "Catch the exact error you expect, then handle it, report it or raise it again."
+mode = "block"
+check = "pattern"
+files = "**/*.py"
+find = 'except(\s+\(?\s*(Base)?Exception\b[^:\n]*)?\s*:\s*(#[^\n]*)?\s*(pass|\.\.\.)\s*(#[^\n]*)?(\n|$)'
+bad = '''
+try:
+    save()
+except Exception:
+    pass
+'''
+good = '''
+try:
+    save()
+except TimeoutError:
+    retry()
+'''
+
+[[rule]]
+name = "no-skipped-tests"
+why = "A skipped test looks green and checks nothing."
+fix = "Make the test pass, or delete it and say why in the pull request."
+mode = "block"
+check = "pattern"
+files = "**/test*.py"
+find = '@(unittest\.|pytest\.mark\.)(skip|xfail|expectedFailure)|self\.skipTest\(|pytest\.skip\('
+bad = '''
+# file: tests/test_cart.py
+@unittest.skip("later")
+def test_total(self): ...
+'''
+good = '''
+# file: tests/test_cart.py
+def test_total(self): ...
+'''
+
+[[rule]]
+name = "no-hidden-imports"
+why = "An import inside a function often hides two parts that need each other."
+fix = "Move the import to the top of the file. If that breaks, the two files form a circle: fix the circle."
+mode = "trial"
+check = "pattern"
+files = "**/*.py"
+find = '(?m)^[ \t]+(from\s+\S+\s+import\s+\S+|import\s+\S+)'
+bad = '''
+def total():
+    from shop.payments import fees
+'''
+good = '''
+from shop.payments import fees
+def total(): ...
+'''
