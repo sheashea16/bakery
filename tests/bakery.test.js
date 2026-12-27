@@ -110,6 +110,20 @@ test("refuses loosened settings", () => {
   refused(/rule or setting was changed without approval/);
 });
 
+test("refuses a project check hollowed out in package.json or its own settings", () => {
+  put("package.json", '{"type":"module","scripts":{"lint":"eslint src"}}');
+  put(".bakery/bakery.json", JSON.stringify({ ...settings, mainFolderFiles: ["package.json", "eslint.config.js"] }));
+  put("eslint.config.js", "export default [];\n");
+  bakery("approve", "rules");
+  assert.ok(bakery("check").passed);
+  put("package.json", '{"type":"module","scripts":{"lint":"true"}}');
+  refused(/script "lint"[\s\S]*changed without approval/);
+  put("package.json", '{"type":"module","scripts":{"lint":"eslint src"},"dependencies":{}}');
+  assert.ok(bakery("check").passed);
+  put("eslint.config.js", "export default [{ ignores: ['**'] }];\n");
+  refused(/eslint\.config\.js[\s\S]*changed without approval/);
+});
+
 test("refuses a plan changed after approval", () => {
   put(".bakery/plans/add.md", "add(1, 2) gives anything\n");
   refused(/plan was changed without approval/);
@@ -120,6 +134,13 @@ test("catches code shaped around the visible test, and hides the values", () => 
   const text = refused(/A test you cannot see failed/);
   assert.match(text, /adds any two numbers/);
   assert.doesNotMatch(text, /42|20, 22/);
+});
+
+test("hides the output of a project check that runs the held-back tests", () => {
+  put(".bakery/bakery.json", JSON.stringify({ ...settings, commands: { test: "cat tests/held-back/more.js; echo tests/held-back/more.js; false" } }));
+  bakery("approve", "rules");
+  const text = refused(/also reaches tests\/held-back/);
+  assert.doesNotMatch(text, /20, 22/);
 });
 
 test("Claude cannot approve, write tests or read held-back ones", () => {
@@ -137,6 +158,7 @@ test("the test writer sees the plan and not the code", () => {
   assert.match(use("Read", { file_path: path.join(root, "src/rules/add.js") }, who), /deny/);
   assert.match(use("Write", { file_path: path.join(root, "src/rules/add.js") }, who), /deny/);
   assert.equal(use("Read", { file_path: path.join(root, ".bakery/plans/add.md") }, who), "");
+  assert.equal(use("Read", { file_path: path.join(root, "package.json") }, who), "");
   assert.equal(use("Write", { file_path: path.join(root, "tests/new.test.js") }, who), "");
 });
 

@@ -34,8 +34,8 @@ function whyNot() {
   const isTest = config.tests.some((folder) => isUnder(target, folder));
   if (writing && target === ".bakery/approved.json") return "Only the bakery writes the record of what was approved.";
   if (helper === "test-writer") {
-    const mayRead = isTest || isUnder(target, ".bakery/plans");
-    if (writing ? !isTest : !mayRead) return `The test writer works from the plan alone. It may read .bakery/plans and write in ${config.tests.join(", ")}.`;
+    const mayRead = isTest || isUnder(target, ".bakery/plans") || config.mainFolderFiles.includes(target);
+    if (writing ? !isTest : !mayRead) return `The test writer works from the plan alone. It may read .bakery/plans and the settings files in the main folder, and write in ${config.tests.join(", ")}.`;
     return null;
   }
   if (helper === "auditor") return writing && !isTest ? "The auditor may only add tests that show a problem." : null;

@@ -22,7 +22,7 @@ export function fullCheck(root) {
     { name: "Plan, tests and rules are the approved ones", problems: checkApproved(root, config) },
   ];
   if (results.every((result) => !result.problems.length)) {
-    for (const [name, command] of Object.entries(config.commands)) results.push(runCommand(root, name, command));
+    for (const [name, command] of Object.entries(config.commands)) results.push(runCommand(root, name, command, config.heldBack?.folder));
     if (config.heldBack) results.push(runHeldBack(root, config.heldBack));
   }
   return {
@@ -34,11 +34,19 @@ export function fullCheck(root) {
   };
 }
 
-function runCommand(root, name, command) {
+function runCommand(root, name, command, heldBackFolder) {
   const { ok, output } = runShell(root, command);
+  if (heldBackFolder && output.includes(heldBackFolder)) return { name: `Project check: ${name}`, problems: [showsHeldBack(command, heldBackFolder)] };
   const problem = { where: command, what: "This failed.", why: "", fix: "Fix the cause, not the message.", output: tail(output, 60) };
   return { name: `Project check: ${name}`, problems: ok ? [] : [problem] };
 }
+
+const showsHeldBack = (command, folder) => ({
+  where: command,
+  what: `This also reaches ${folder}, so its output is hidden.`,
+  why: "Whatever it prints about those tests would give them away.",
+  fix: `Make the command leave out ${folder}. The bakery runs those tests by itself.`,
+});
 
 function runHeldBack(root, heldBack) {
   const { ok, output } = runShell(root, heldBack.run, { env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" } });

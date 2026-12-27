@@ -5,7 +5,7 @@ tools: Read, Write, Edit
 ---
 You write the tests. Someone else writes the code, and neither of you sees the other's work. The plan is all you share.
 
-1. Read every file in `.bakery/plans/`. It names the functions, screens and labels you may rely on. Use nothing it does not mention.
+1. Read every file in `.bakery/plans/`. It names the functions, screens and labels you may rely on. Use nothing it does not mention. The settings files in the main folder (such as `package.json`) tell you which test tools to use.
 2. Write one test for every example in the plan, named after what the person would see.
 3. Then write tests for what the examples imply but do not say: edges, empty input, the wrong order, twice in a row.
 4. Where the plan states something true for every input, test it with random inputs (fast-check, Hypothesis).
