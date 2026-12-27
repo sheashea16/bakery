@@ -62,7 +62,10 @@ const moments = {
     if (file.startsWith("..") || !existsSync(path.join(root, file))) return;
     if (["test-writer", "auditor"].includes(helper) && config.tests.some((folder) => isUnder(file, folder))) approveTests(root, [file]);
     const problems = quickCheck(root, [file]);
-    if (problems.length) answer({ decision: "block", reason: `The bakery found a problem in what you just wrote.\n\n${describeProblems(problems)}` });
+    const blocking = problems.filter((problem) => !problem.warning);
+    const text = `The bakery found a problem in what you just wrote.\n\n${describeProblems(problems)}`;
+    if (blocking.length) answer({ decision: "block", reason: text });
+    else if (problems.length) answer({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `Only a warning. ${text}` } });
   },
 
   finish() {

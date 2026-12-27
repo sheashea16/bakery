@@ -177,6 +177,16 @@ test("Claude hears about a problem right after writing it", () => {
   assert.match(text, /"decision":"block".*src\/misc/);
 });
 
+test("a rule that only warns does not block", () => {
+  put(".bakery/rules/no-comments.yml", "id: no-comments\nlanguage: Tsx\nseverity: warning\nmessage: A comment.\nrule: { kind: comment }\n");
+  bakery("approve", "rules");
+  put("src/rules/add.js", "// adds\nexport const add = (a, b) => a + b;\n");
+  const text = hook("after", { tool_name: "Write", tool_input: { file_path: path.join(root, "src/rules/add.js") } });
+  assert.match(text, /Only a warning/);
+  assert.doesNotMatch(text, /"decision":"block"/);
+  assert.ok(bakery("check").passed);
+});
+
 test("Claude cannot finish until the checks pass", () => {
   hook("message", { prompt: "build it" });
   assert.equal(hook("finish", {}), "", "a turn that changed nothing may end");
