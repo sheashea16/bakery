@@ -1,6 +1,6 @@
 {
   "name": "bakery",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "A compiler for your taste. If a change breaks one of your practices, it does not go in.",
   "author": { "name": "shea" },
   "repository": "https://github.com/sheashea16/bakery"

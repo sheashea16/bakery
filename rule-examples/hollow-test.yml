@@ -1,0 +1,7 @@
+id: hollow-test
+valid:
+  - expect(add(1, 2)).toBe(3);
+  - expect(done).toBe(true);
+invalid:
+  - expect(true).toBe(true);
+  - expect(result).toEqual(result);

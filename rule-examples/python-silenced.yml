@@ -1,0 +1,6 @@
+id: python-silenced
+valid:
+  - "@pytest.mark.parametrize('n', [1])\ndef test_n(n):\n    assert n\n"
+invalid:
+  - "x = load()  # type: ignore\n"
+  - "@pytest.mark.skip\ndef test_n():\n    assert 0\n"

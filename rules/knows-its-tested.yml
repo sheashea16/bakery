@@ -1,0 +1,16 @@
+id: knows-its-tested
+language: Tsx
+severity: error
+message: The app behaves differently when it is being tested.
+note: |
+  Why: Then the tests are not testing the app that people use.
+  Fix: Remove the special case and make the real path work.
+ignores: ["tests/**", "**/tests/**", "**/*.test.*", "**/*.spec.*", "app-tests/**", "*.config.*"]
+rule:
+  any:
+    - pattern: import.meta.vitest
+    - pattern: process.env.VITEST
+    - pattern: process.env.JEST_WORKER_ID
+    - pattern: navigator.webdriver
+    - kind: binary_expression
+      regex: NODE_ENV\W+(===?|!==?)\s*["']test["']|MODE\W+(===?|!==?)\s*["']test["']

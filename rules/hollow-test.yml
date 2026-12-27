@@ -1,0 +1,14 @@
+id: hollow-test
+language: Tsx
+severity: error
+message: This test compares something with itself, so it can never fail.
+note: |
+  Why: It counts as proof without proving anything.
+  Fix: Check what the code gives back.
+rule:
+  any:
+    - pattern: expect($SAME).toBe($SAME)
+    - pattern: expect($SAME).toEqual($SAME)
+    - pattern: expect($SAME).toStrictEqual($SAME)
+    - pattern: expect(true).toBeTruthy()
+    - pattern: assert(true)

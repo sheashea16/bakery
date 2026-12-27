@@ -1,0 +1,5 @@
+id: python-swallowed-error
+valid:
+  - "try:\n    load()\nexcept OSError as error:\n    show(error)\n"
+invalid:
+  - "try:\n    load()\nexcept Exception:\n    pass\n"

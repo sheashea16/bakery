@@ -1,0 +1,12 @@
+id: python-silenced
+language: Python
+severity: error
+message: This tells a checker or a test to look away.
+note: |
+  Why: The problem is still there. Only the message is gone.
+  Fix: Fix what it is pointing at.
+rule:
+  any:
+    - { kind: comment, regex: 'type:\s*ignore|noqa|pylint:\s*disable|pragma:\s*no cover' }
+    - { kind: decorator, regex: 'mark\.(skip|skipif|xfail)|unittest\.skip' }
+    - { pattern: pytest.skip($$$) }

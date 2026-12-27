@@ -1,0 +1,18 @@
+id: swallowed-error
+language: Tsx
+severity: error
+message: An error is caught here and nothing happens.
+note: |
+  Why: The app looks fine while it is broken.
+  Fix: Handle it, or let it through. If there is nothing to handle, do not catch it.
+rule:
+  any:
+    - kind: catch_clause
+      has:
+        field: body
+        kind: statement_block
+        not: { has: { not: { kind: comment }, pattern: $ANY } }
+    - pattern: $PROMISE.catch(() => {})
+    - pattern: $PROMISE.catch(($E) => {})
+    - pattern: $PROMISE.catch(() => undefined)
+    - pattern: $PROMISE.catch(() => null)
