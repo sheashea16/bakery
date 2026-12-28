@@ -24,4 +24,4 @@
     in: tests
     uses: checks, setup
 - plugin: how Claude Code and GitHub find all this
-    in: .claude-plugin, .github/workflows, package.json, README.md, docs, .gitignore
+    in: .claude-plugin, .github/workflows, package.json, README.md, LICENSE, docs, .gitignore
