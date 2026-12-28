@@ -15,7 +15,7 @@ export const steps = {
 
   lint: {
     label: "Lint",
-    ask: `Do part 3 of the guide, without the tests: the checks that the code follows the rules. Also set "imports", so files stay where they belong.
+    ask: `Do part 3 of the guide below, without the tests: the checks that the code follows the rules. Also set "imports", so files stay where they belong.
 - Add what this project already uses, like its linter and its types. Then the ideas from the guide.
 - You cannot change the project's own files. Put scripts in .bakery/checks/ and extra linter settings there too.
 - Every check prints one line for each problem, as "file:line: what is wrong", and ends with an exit code other than 0. That is how the bakery leaves old problems alone.
