@@ -1,6 +1,6 @@
 {
   "rules": {
-    ".bakery/bakery.json": "8b2174c24fa605d1",
+    ".bakery/bakery.json": "4c9ba3f941793d5e",
     ".bakery/examples/code can be read/bad.js": "37c3af6727359dec",
     ".bakery/examples/code can be read/good.js": "b79b14bd2584dd52",
     ".bakery/examples/no long dashes/bad.md": "2e575f405937f8b4",
@@ -10,7 +10,8 @@
     "action.yml": "c046b5d9a41563a8"
   },
   "tests": {
-    "tests/bakery.test.js": "146ac04409742d11",
-    "tests/imports.js": "88b937108181d6a5"
+    "tests/bakery.test.js": "c98aeec4328731a3",
+    "tests/imports.js": "8fe652158085d8aa",
+    "tests/setup.test.js": "f70fdf68520c8554"
   }
 }
