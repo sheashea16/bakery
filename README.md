@@ -11,6 +11,10 @@ A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far 
 
 The larger version it replaces is on the [`full-version`](https://github.com/sheashea16/bakery/tree/full-version) branch.
 
+## Your taste
+
+Put your own rules in a `taste/` folder in your project, one short file per rule, and `bake` follows them. The bakery comes with no rules, so the only ones are yours.
+
 ## License
 
 [MIT](LICENSE)
