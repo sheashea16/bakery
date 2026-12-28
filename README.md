@@ -85,3 +85,7 @@ All of these are plain text. Change them to fit you, or tell Claude what you wan
 - It stops shortcuts, not someone determined to get around it. A shell command written to dodge the checks could.
 - On GitHub, approvals are a file in the change. Always look when a pull request says a rule or test changed.
 - The ChatGPT audit has only been tried on one tiny project. It caught both planted bugs. Codex can only write in a copy of your project, but it may be able to read other files on your computer.
+
+## License
+
+[MIT](LICENSE)
