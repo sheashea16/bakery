@@ -11,3 +11,5 @@ jobs:
       - uses: actions/checkout@v7
       # Asks Claude Code whether it can read this plugin.
       - run: npx --yes @anthropic-ai/claude-code@2.1.358 plugin validate .
+      - run: npx --yes html-validate@11.29.0 docs/index.html
+      - run: node --test tests/*.test.js
