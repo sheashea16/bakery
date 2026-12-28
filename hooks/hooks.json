@@ -13,7 +13,7 @@
         "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.js", "before"] }]
       },
       {
-        "matcher": "mcp__hearthbot__(post_message|no_reply_needed)",
+        "matcher": "mcp__hearthbot__no_reply_needed",
         "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.js", "before"], "timeout": 600 }]
       }
     ],

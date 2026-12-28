@@ -18,6 +18,7 @@ const sameFailureLimit = 3;
 const longestMap = 60;
 const helper = event.agent_type?.split(":").pop();
 const answer = (output) => console.log(JSON.stringify(output));
+const bakeryCommand = path.join(bakeryHome, "oven/bakery");
 
 // Claude's website refuses a plugin with a bin folder, which is what would normally do this.
 function letClaudeRunBakery() {
@@ -39,6 +40,11 @@ function findProject() {
 function nearestFolder(file) {
   const parent = path.dirname(file);
   return existsSync(parent) ? parent : nearestFolder(parent);
+}
+
+// After a restart in the cloud, the shell no longer knows the command.
+function withFullPath(reason) {
+  return /\bbakery (ask|check|outside|used)\b/.test(reason) ? `${reason}\n\nIf the shell cannot find bakery, it is here: ${bakeryCommand}` : reason;
 }
 
 function insideProject(file) {
@@ -120,26 +126,17 @@ function whyNotDone() {
   }
   const { failing, times } = timesFailed(results);
   const problems = describeProblems(results.flatMap((result) => result.problems));
-  if (times < sameFailureLimit) return `Not finished yet. These have to pass first:\n\n${problems}\n\nIf you need the person, run: bakery ask "<your question>"`;
+  if (times < sameFailureLimit) return `Not finished yet. These have to pass first:\n\n${problems}\n\nIf you already told the person it was done, correct that.\nIf you need the person, run: bakery ask "<your question>"`;
   writeState(root, "question", `the same thing failed ${times} times: ${failing}`);
   clearState(root, "failing");
   return `The same thing has now failed ${times} times. Stop fixing it. Tell the person what fails, what you tried and what you need from them, then end your turn.\n\n${problems}`;
 }
 
-// In a project thread the reply itself ends the turn, so "finish" comes too late to keep Claude working.
-function whyNotReply(tool, { text, update_type: type, last_message: last }) {
-  if (tool.endsWith("post_message") && type === "needs_you") {
-    const now = fingerprint(root);
-    if (last && now !== readState(root, "turn-start") && now !== readState(root, "passed")) writeState(root, "question", text ?? "");
-    return null;
-  }
-  return tool.endsWith("no_reply_needed") || last || ["result", "ready"].includes(type) ? whyNotDone() : null;
-}
-
 function whyNot(tool, input) {
   if (tool === "Bash") return whyNotRun(input.command);
   if (tool.endsWith("create_pull_request")) return whyNoPullRequest();
-  if (/__(post_message|no_reply_needed)$/.test(tool)) return whyNotReply(tool, input);
+  // Ending a project thread without a reply stops Claude at once, so "finish" comes too late.
+  if (tool.endsWith("no_reply_needed")) return whyNotDone();
   return whyNotTouch(tool, insideProject(input.file_path ?? input.notebook_path ?? input.path ?? "."));
 }
 
@@ -169,7 +166,7 @@ const moments = {
 
   before() {
     const reason = whyNot(event.tool_name, event.tool_input);
-    if (reason) answer({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
+    if (reason) answer({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: withFullPath(reason) } });
   },
 
   after() {
@@ -182,7 +179,7 @@ const moments = {
 
   finish() {
     const reason = whyNotDone();
-    if (reason) return answer({ decision: "block", reason });
+    if (reason) return answer({ decision: "block", reason: withFullPath(reason) });
     const now = fingerprint(root);
     const passed = now === readState(root, "passed");
     if (passed) {
