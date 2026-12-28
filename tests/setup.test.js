@@ -43,7 +43,7 @@ const put = (file, text) => {
 const read = (file) => readFileSync(path.join(root, file), "utf8");
 const has = (file) => existsSync(path.join(root, file));
 const bakery = (...args) => {
-  const { status, stdout, stderr } = spawnSync(path.join(home, "command/bakery"), args, { cwd: root, encoding: "utf8" });
+  const { status, stdout, stderr } = spawnSync(path.join(home, "oven/bakery"), args, { cwd: root, encoding: "utf8" });
   return { passed: status === 0, text: stdout + stderr };
 };
 const before = (command) => {

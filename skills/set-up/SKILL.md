@@ -4,7 +4,7 @@ description: Set up the bakery in a project, in any language. Use the first time
 ---
 The person can also do this themselves with `bakery setup` in their terminal. It asks what has to pass, and has Claude follow this same guide.
 
-If the shell cannot find `bakery`, run `"${CLAUDE_PLUGIN_ROOT}/command/bakery"` instead.
+If the shell cannot find `bakery`, run `"${CLAUDE_PLUGIN_ROOT}/oven/bakery"` instead.
 
 Look at the project first: its language, its tools, how its tests run and what its folders are for. Use what it already has before adding anything. Then write these.
 

@@ -20,7 +20,7 @@ const answer = (output) => console.log(JSON.stringify(output));
 
 // Claude's website refuses a plugin with a bin folder, which is what would normally do this.
 function letClaudeRunBakery() {
-  const folder = path.join(bakeryHome, "command").replaceAll("'", "'\\''");
+  const folder = path.join(bakeryHome, "oven").replaceAll("'", "'\\''");
   if (process.env.CLAUDE_ENV_FILE) appendFileSync(process.env.CLAUDE_ENV_FILE, `export PATH="$PATH":'${folder}'\n`);
 }
 
