@@ -7,6 +7,7 @@
 
 A compiler for your taste.
 
+Trust your agents to write code the way you like it. Bakery is a Claude Code plugin that checks every change against your rules, and Claude keeps fixing it until it passes. Then you just review the pull request.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/loop-dark.svg">
