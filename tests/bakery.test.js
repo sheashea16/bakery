@@ -220,6 +220,23 @@ test("Claude can run bakery by name, even before the project is set up", () => {
   assert.ok(found.split("\n").includes(path.join(home, "command/bakery")), found);
 });
 
+test("the stops work when Claude starts one folder above the project", () => {
+  const from = (moment, event = {}) => hook(moment, { cwd: path.dirname(root), ...event });
+  assert.match(from("start"), /adds numbers/);
+  from("message", { prompt: "add a thing" });
+  assert.match(from("before", { tool_name: "Edit", tool_input: at("tests/add.sh") }), /deny/);
+  put("NOTES.txt", "hello\n");
+  assert.match(from("after", { tool_name: "Write", tool_input: at("NOTES.txt") }), /not in any place/);
+  assert.match(from("finish"), /Not finished yet/);
+});
+
+test("the stops follow the file, not another project that Claude is in", () => {
+  const other = path.join(path.dirname(root), "a-project");
+  execFileSync("git", ["init", "-q", other]);
+  assert.match(hook("before", { cwd: other, tool_name: "Edit", tool_input: at("tests/add.sh") }), /deny/);
+  assert.equal(hook("before", { cwd: other, tool_name: "Bash", tool_input: { command: "gh pr create" } }), "");
+});
+
 test("the plugin has no bin folder, because Claude's website refuses one", () => {
   assert.equal(existsSync(path.join(home, "bin")), false);
 });

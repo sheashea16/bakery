@@ -4,6 +4,8 @@ description: Write a pull request the way the person likes to read it. Use when 
 ---
 If the project has `.bakery/pull-request.md`, follow that instead of the layout below. When the person says what they like or do not like in a pull request, write it there.
 
+If the shell cannot find `bakery`, run `"${CLAUDE_PLUGIN_ROOT}/command/bakery"` instead.
+
 **Mostly pictures, few words.** Someone should understand it in ten seconds.
 
 1. **One sentence** on what is different for the person using it.

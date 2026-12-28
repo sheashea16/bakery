@@ -13,6 +13,8 @@ The checks decide when you are done, not you. If there is no `.bakery/bakery.jso
 
 `steps` in `.bakery/bakery.json` is what the person picked. Skip **Tests**, **Use it** or **Audit** when `tests`, `app` or `audit` is not in it. Without `steps`, do everything.
 
+If the shell cannot find `bakery`, run `"${CLAUDE_PLUGIN_ROOT}/command/bakery"` instead.
+
 Start from what the person typed. Do not write a plan or ask them to approve one. Ask a question only if a wrong guess would waste the work.
 
 1. **Tests.** Have the `test-writer` agent write them. Tell it only to write the tests: the bakery already saved the person's words for it. If `outside.tests` is set in `.bakery/bakery.json`, run `bakery outside tests` instead. Tell the person about anything it found unclear.
