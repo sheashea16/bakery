@@ -93,5 +93,6 @@ export function clearState(root, ...names) {
 
 export function runShell(root, command, options = {}) {
   const result = spawnSync("bash", ["-c", command], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, ...options });
-  return { ok: result.status === 0, status: result.status, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
+  const answer = result.stdout ?? "";
+  return { ok: result.status === 0, status: result.status, answer, output: `${answer}${result.stderr ?? ""}` };
 }
