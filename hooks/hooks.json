@@ -11,6 +11,10 @@
       {
         "matcher": "Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|mcp__.*create_pull_request",
         "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.js", "before"] }]
+      },
+      {
+        "matcher": "mcp__hearthbot__(post_message|no_reply_needed)",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.js", "before"], "timeout": 600 }]
       }
     ],
     "PostToolUse": [
