@@ -2,8 +2,12 @@
 
 - command: the `bakery` command that people, Claude and GitHub run
     in: bin, action.yml
-    uses: checks
+    uses: checks, setup
     try: node bin/bakery check
+- setup: the slides that set up the bakery in a project, and what happens behind them
+    in: setup
+    uses: checks
+    try: node bin/bakery setup
 - checks: decides whether a change passes
     in: checks
 - hooks: runs the checks while Claude works, and keeps it in the loop
@@ -18,6 +22,6 @@
     in: recipes/**
 - tests: proves the bakery itself works
     in: tests
-    uses: checks
+    uses: checks, setup
 - plugin: how Claude Code and GitHub find all this
-    in: .claude-plugin, .github/workflows, package.json, README.md, .gitignore
+    in: .claude-plugin, .github/workflows, package.json, README.md, docs, .gitignore

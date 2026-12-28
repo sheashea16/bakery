@@ -16,18 +16,25 @@ Claude goes around until everything passes, then opens the pull request. When th
 
 ## Install
 
-In Claude Code:
+You need [Claude Code](https://claude.com/claude-code) and Node 20 or newer.
 
 ```
-/plugin marketplace add sheashea16/bakery
-/plugin install bakery@bakery
+npm install -g git+https://github.com/sheashea16/bakery.git
 ```
 
-Then ask Claude to "set up the bakery" once in your project, and to "bake" something. It needs Node 20 or newer, and nothing else.
+Then, in your project:
+
+```
+bakery setup
+```
+
+![The setup, one slide at a time](docs/setup.png)
+
+It asks what has to pass before a pull request, writes the map and the checks, and adds `/bake` to Claude Code. You can load a recipe at the end. Problems that were already in your code are left alone: only new or changed lines have to pass. It does not commit anything.
 
 You say yes by typing `approve rules`, `approve tests` or `approve plan`. Claude is not allowed to do that for you.
 
-**To have ChatGPT check Claude's work**, install [Codex](https://developers.openai.com/codex/cli), run `codex login`, and tell Claude to use it for the audit. Without it, a separate Claude does the audit.
+**To have ChatGPT check Claude's work**, install [Codex](https://developers.openai.com/codex/cli), run `codex login`, and tick "ChatGPT audit" in the setup.
 
 ## What stops a change
 
@@ -38,9 +45,12 @@ These pass or fail, and no AI decides. They run while Claude works, and again on
 | The map matches the project | A file nobody has a place for, or a part using one it should not |
 | Your checks | Anything your project already runs, plus the rules Claude wrote with you |
 | Tests and rules are the approved ones | A test or rule that changed without your yes |
+| Someone used the app | A pull request before Claude tried this version of the app |
 | Held-back tests | Code that only works for the tests Claude can see |
 
 The one who writes the code does not write the tests. A separate helper writes them from what you typed, word for word, and never sees the code.
+
+Every bug gets a test before it gets fixed. `bakery bug` runs that test while the bug is still there, and refuses it if it passes. The test stays, so the bug cannot come back.
 
 ## The project map
 
