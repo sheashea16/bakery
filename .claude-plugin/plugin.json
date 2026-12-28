@@ -1,6 +1,6 @@
 {
   "name": "bakery",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "A compiler for your taste. If a change breaks one of your practices, it does not go in.",
   "author": { "name": "shea" },
   "license": "MIT",

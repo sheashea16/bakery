@@ -707,152 +707,91 @@ test("creating a pull request stays refused, also next to or dressed up as looki
   for (const command of commands) assert.match(use("Bash", { command }), /has not passed every check/, command);
 });
 
-const noReply = () => use("mcp__hearthbot__no_reply_needed", { reason: "nothing to say" });
-const reply = (type, last) => use("mcp__hearthbot__post_message", { text: "hello", update_type: type, ...(last !== undefined && { last_message: last }) });
-const endings = {
-  "saying no reply is needed": noReply,
-  "a last message with progress": () => reply("progress", true),
-  "a last message with the result": () => reply("result", true),
-  "a last message that it is ready": () => reply("ready", true),
-  "a result": () => reply("result"),
-  "a result that is not the last message": () => reply("result", false),
-  "saying it is ready": () => reply("ready"),
+const stopWithQuestion = () => {
+  says(wake(message("build it")));
+  code(broken);
+  bakery("ask", "Is the test wrong?");
+  letThrough(hook("finish"), "the question lets Claude stop");
+};
+const wakeUpAndChangeNothing = () => {
+  says(automatic());
+  assert.equal(hook("finish"), "", "finish after an automatic message");
 };
 
-for (const [name, end] of Object.entries(endings)) {
-  test(`reply: ${name} is held only while the checks fail`, () => {
-    says(wake(message("build it")));
-    letThrough(end(), "nothing changed yet");
-    code(broken);
-    const answer = end();
-    assert.match(answer, /deny/);
-    assert.match(answer, /Not finished yet[\s\S]*works/);
-    code(good);
-    letThrough(end(), "the checks pass");
-    code(broken);
-    assert.match(hook("finish"), /Not finished yet/, "broken again after the reply");
-  });
-}
-
-test("reply: progress and questions are allowed while checks fail, and do not count as failures", () => {
-  says("build it");
-  code(broken);
-  for (const type of ["progress", "needs_you", "progress", "needs_you"]) {
-    letThrough(reply(type), type);
-    letThrough(reply(type, false), type);
-  }
-  assert.match(noReply(), /Not finished yet/);
+test("loop: after a question, automatic messages do not hold Claude while the person has not answered", () => {
+  stopWithQuestion();
+  wakeUpAndChangeNothing();
+  wakeUpAndChangeNothing();
 });
 
-test("reply: a question to the person lets Claude stop once, not twice", () => {
-  says("build it");
-  code(broken);
-  letThrough(reply("needs_you", true));
-  letThrough(hook("finish"));
-  assert.match(hook("finish"), /Not finished yet/);
-});
-
-test("reply: any reply is allowed after bakery ask, and then Claude may stop once", () => {
-  for (const end of Object.values(endings)) {
-    says("build it");
-    code(broken);
-    bakery("ask", "Is the test wrong?");
-    letThrough(end());
-    letThrough(hook("finish"));
-    assert.match(hook("finish"), /Not finished yet/);
-  }
-});
-
-test("reply: the third same failure says stop, and then Claude may tell the person", () => {
-  says("build it");
-  code(broken);
-  assert.match(noReply(), /Not finished yet/);
-  assert.match(reply("result"), /Not finished yet/);
-  const third = reply("progress", true);
-  assert.match(third, /deny/);
-  assert.match(third, /failed 3 times. Stop fixing it/);
-  letThrough(reply("result", true));
-  letThrough(hook("finish"));
-});
-
-test("reply: failures of replies and finishes are counted together", () => {
-  says("build it");
-  code(broken);
-  assert.match(hook("finish"), /Not finished yet/);
-  assert.match(noReply(), /Not finished yet/);
-  assert.match(hook("finish"), /failed 3 times. Stop fixing it/);
-  letThrough(reply("result", true));
-});
-
-const questions = {
-  "bakery ask": () => bakery("ask", "Is the test wrong?"),
-  "a last message that needs the person": () => letThrough(reply("needs_you", true)),
-};
-
-for (const [name, ask] of Object.entries(questions)) {
-  const stopWithQuestion = () => {
-    says(wake(message("build it")));
-    code(broken);
-    ask();
-    letThrough(hook("finish"), "the question lets Claude stop");
-  };
-  const wakeUpAndChangeNothing = (which) => {
-    says(automatic());
-    letThrough(noReply(), `no reply after the ${which} automatic message`);
-    assert.equal(hook("finish"), "", `finish after the ${which} automatic message`);
-  };
-
-  test(`reply: after ${name}, automatic messages do not hold Claude while the person has not answered`, () => {
+for (const which of ["first", "second"]) {
+  test(`loop: after a question, Claude is held when it changes files after the ${which} automatic message`, () => {
     stopWithQuestion();
-    wakeUpAndChangeNothing("first");
-    wakeUpAndChangeNothing("second");
-  });
-
-  test(`reply: after ${name}, Claude is held when it changes files again after an automatic message`, () => {
-    stopWithQuestion();
-    says(automatic());
-    code("add() { echo 1; }\n");
-    assert.match(noReply(), /deny[\s\S]*Not finished yet/);
-    assert.match(hook("finish"), /Not finished yet/);
-  });
-
-  test(`reply: after ${name}, Claude is held when it changes files after a second automatic message`, () => {
-    stopWithQuestion();
-    wakeUpAndChangeNothing("first");
+    if (which === "second") wakeUpAndChangeNothing();
     says(automatic());
     code("add() { echo 1; }\n");
     assert.match(hook("finish"), /Not finished yet/);
   });
-
-  test(`reply: after ${name} and an automatic message, broken files are held again when the person writes`, () => {
-    stopWithQuestion();
-    wakeUpAndChangeNothing("first");
-    says(wake(message("no, the test is right")));
-    assert.match(noReply(), /deny[\s\S]*Not finished yet/);
-    assert.match(hook("finish"), /Not finished yet/);
-  });
 }
 
-test("reply: nothing is held when the project was already broken and Claude changed nothing", () => {
-  code(broken);
-  says("what is this?");
-  for (const [name, end] of Object.entries(endings)) letThrough(end(), name);
+test("loop: after a question and an automatic message, broken files are held again when the person writes", () => {
+  stopWithQuestion();
+  wakeUpAndChangeNothing();
+  says(wake(message("no, the test is right")));
+  assert.match(hook("finish"), /Not finished yet/);
 });
 
-test("reply: nothing is held in a project without a bakery", () => {
+test("loop: nothing is held in a project without a bakery", () => {
   rmSync(path.join(root, ".bakery"), { recursive: true });
   says("build it");
   code(broken);
-  for (const [name, end] of Object.entries(endings)) assert.equal(end(), "", name);
+  assert.equal(hook("finish"), "");
 });
 
-test("reply: Claude Code runs the stop for the two tools that end a turn, not for the checklist", () => {
+test("loop: Claude is told to correct what it already said, and hears nothing when the checks pass", () => {
+  says(wake(message("build it")));
+  code(broken);
+  for (const time of ["first", "second"]) assert.match(hook("finish"), /already[\s\S]*correct/i, time);
+  code(good);
+  assert.equal(hook("finish"), "");
+});
+
+test("a refusal that names a bakery command also gives its full path, and that path works", () => {
+  says("build it");
+  code(broken);
+  const answers = [openPullRequest(), hook("finish"), hook("finish"), hook("finish")];
+  code(good);
+  change({ outside: { audit: "true" } });
+  assert.ok(bakery("check", "--pr").passed);
+  answers.push(openPullRequest());
+  for (const answer of answers) assert.match(answer, /"deny"|"block"/);
+  const naming = answers.filter((answer) => /bakery["'`\\]* (ask|check|outside)/.test(answer));
+  assert.ok(naming.length > 0, "no refusal names a command");
+  for (const answer of naming) assert.ok(answer.includes(path.join(home, "oven/bakery")), answer);
+  assert.ok(bakery("map").passed, "the helper runs this same full path");
+});
+
+test("Claude Code checks when Claude stops or ends a thread silently, and never looks at its replies", () => {
   const { hooks } = JSON.parse(readFileSync(path.join(home, "hooks/hooks.json"), "utf8"));
-  const fits = ({ matcher }, tool) => new RegExp(`^(?:${matcher})$`).test(tool);
-  const found = hooks.PreToolUse.filter((entry) => entry.matcher && ["no_reply_needed", "post_message"].every((tool) => fits(entry, `mcp__hearthbot__${tool}`)));
-  assert.ok(found.length > 0, "no entry for the two tools");
-  assert.match(JSON.stringify(found), /before/);
-  for (const entry of found) assert.equal(fits(entry, "mcp__hearthbot__update_progress_checklist"), false, entry.matcher);
+  const fits = ({ matcher }, tool) => !matcher || matcher === "*" || new RegExp(`^(?:${matcher})$`).test(tool);
+  const entries = (tool) => (hooks.PreToolUse ?? []).filter((entry) => fits(entry, `mcp__hearthbot__${tool}`));
+  for (const tool of ["post_message", "update_progress_checklist"]) assert.deepEqual(entries(tool), [], tool);
+  assert.ok(entries("no_reply_needed").some((entry) => /\bbefore\b/.test(JSON.stringify(entry.hooks))), "ending silently is not checked");
+  assert.match(JSON.stringify(hooks.Stop), /finish/);
+});
+
+test("projects: Claude cannot end a thread silently with broken code, unless it asked a question", () => {
+  const endSilently = () => use("mcp__hearthbot__no_reply_needed", {});
+  says(wake(message("build it")));
+  letThrough(endSilently(), "nothing changed");
+  code(broken);
+  const answer = endSilently();
+  assert.match(answer, /"deny"/);
+  assert.match(answer, /Not finished yet/);
+  bakery("ask", "Is the test wrong?");
+  letThrough(endSilently(), "Claude asked a question");
+  code(good);
+  letThrough(endSilently(), "the code is good");
 });
 
 test("audit: a turn that changed nothing does not make Claude answer for what the person changes later", () => {
@@ -872,13 +811,13 @@ test("audit: files a background helper broke after the finish do not become the 
   assert.match(hook("finish"), /Not finished yet/);
 });
 
-test("audit: a question the person already answered does not let broken work be reported as finished", () => {
+test("audit: a question the person already answered does not let Claude stop with broken work", () => {
   says(wake(message("build it")));
   code(broken);
-  letThrough(reply("needs_you", true));
+  bakery("ask", "Which one?");
   says(wake(message("the first one")));
   code("add() { echo 1; }\n");
-  assert.match(reply("result", true), /Not finished yet/);
+  assert.match(hook("finish"), /Not finished yet/);
 });
 
 test("audit: a report from a helper is not saved as the request", () => {
