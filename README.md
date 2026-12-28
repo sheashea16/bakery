@@ -14,7 +14,7 @@ A compiler refuses code that breaks the rules of a language. Bakery is a Claude 
   <img src="docs/loop-light.svg" alt="You ask, tests, write, check, pull request. If anything fails, Claude goes back to write." width="760">
 </picture>
 
-Check means your checks pass, Claude has used the app and, if you turn it on, ChatGPT has looked for bugs. Claude goes around until everything passes, then opens the pull request. When the same thing fails three times, it stops and asks you.
+Claude goes around until everything passes, then opens the pull request. When the same thing fails three times, it stops and asks you.
 
 ## Install
 
