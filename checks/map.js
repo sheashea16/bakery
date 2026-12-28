@@ -28,7 +28,7 @@ export function readMap(root) {
 
 export function ownerOf(features, file) {
   const matches = features.flatMap((feature) =>
-    feature.in.filter((place) => covers(place, file)).map((place) => ({ feature, closeness: place === file ? Infinity : place.replace(/\/\*\*$/, "/").length })),
+    feature.in.filter((place) => covers(place, file)).map((place) => ({ feature, closeness: place.replace(/\/\*\*$/, "/").length })),
   );
   return matches.sort((a, b) => b.closeness - a.closeness)[0]?.feature ?? null;
 }
