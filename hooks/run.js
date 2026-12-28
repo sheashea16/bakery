@@ -1,13 +1,14 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { approve, approveTests } from "../checks/approved.js";
 import { drawMap } from "../checks/map.js";
-import { clearState, findRoot, fingerprint, isUnder, readConfig, readState, writeState } from "../checks/project.js";
+import { bakeryHome, clearState, findRoot, fingerprint, isUnder, readConfig, readState, writeState } from "../checks/project.js";
 import { checkOneFile, describeProblems, fullCheck } from "../checks/run.js";
 
 const moment = process.argv[2];
 const event = JSON.parse(readFileSync(0, "utf8"));
-const root = findRoot(event.cwd);
+if (moment === "start") letClaudeRunBakery();
+const root = findProject();
 const config = root && readConfig(root);
 if (!config || process.env.BAKERY_SETUP) process.exit(0);
 
@@ -16,6 +17,28 @@ const sameFailureLimit = 3;
 const longestMap = 60;
 const helper = event.agent_type?.split(":").pop();
 const answer = (output) => console.log(JSON.stringify(output));
+
+// Claude's website refuses a plugin with a bin folder, which is what would normally do this.
+function letClaudeRunBakery() {
+  const folder = path.join(bakeryHome, "oven").replaceAll("'", "'\\''");
+  if (process.env.CLAUDE_ENV_FILE) appendFileSync(process.env.CLAUDE_ENV_FILE, `export PATH="$PATH":'${folder}'\n`);
+}
+
+// In the cloud, Claude can start in the folder that holds the project instead of inside it.
+function findProject() {
+  const places = [event.cwd, process.env.CLAUDE_PROJECT_DIR].filter((place) => place && existsSync(place));
+  const file = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
+  const usesBakery = (place) => place && readConfig(place);
+  const around = [file && nearestFolder(path.resolve(event.cwd, file)), ...places].filter(Boolean).map((place) => findRoot(place));
+  const below = places.flatMap((place) => readdirSync(place, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => path.join(place, entry.name)));
+  const inAnotherProject = event.tool_name === "Bash" && findRoot(event.cwd);
+  return around.find(usesBakery) ?? (inAnotherProject ? null : below.find(usesBakery));
+}
+
+function nearestFolder(file) {
+  const parent = path.dirname(file);
+  return existsSync(parent) ? parent : nearestFolder(parent);
+}
 
 function insideProject(file) {
   const full = path.resolve(event.cwd, file);

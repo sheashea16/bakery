@@ -12,4 +12,6 @@ Pick the first of these that works:
 
 A new check needs a `bad` and a `good` example in `.bakery/examples/<check name>/`. Use the code the person complained about as the bad one and the code they wanted as the good one. Run `bakery try`.
 
+If the shell cannot find `bakery`, run `"${CLAUDE_PLUGIN_ROOT}/oven/bakery"` instead.
+
 Then show the person both examples in plain words and ask if that is what they meant. They type "approve rules".

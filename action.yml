@@ -4,4 +4,4 @@ runs:
   using: composite
   steps:
     - shell: bash
-      run: node "$GITHUB_ACTION_PATH/bin/bakery" check --pr
+      run: node "$GITHUB_ACTION_PATH/oven/bakery" check --pr

@@ -7,11 +7,11 @@
     ".bakery/examples/no long dashes/good.md": "fca2627c45f9226f",
     "package.json#scripts": "b4051a8616ac8f52",
     ".github/workflows/bakery-check.yml": "c065dd30efdaaf0a",
-    "action.yml": "c046b5d9a41563a8"
+    "action.yml": "903f895a518d0d6b"
   },
   "tests": {
-    "tests/bakery.test.js": "c98aeec4328731a3",
-    "tests/imports.js": "8fe652158085d8aa",
-    "tests/setup.test.js": "f70fdf68520c8554"
+    "tests/bakery.test.js": "d85766dd692efb04",
+    "tests/imports.js": "17412b349e6bfe43",
+    "tests/setup.test.js": "727f128da0d0ae70"
   }
 }
