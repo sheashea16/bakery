@@ -1,19 +1,26 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { after, beforeEach, test } from "node:test";
+import { after, beforeEach, test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readLink, saveRecipe } from "../setup/recipes.js";
 import { setUp } from "../setup/setup.js";
 import { plain, wrap } from "../setup/slides.js";
 
+// Node runs test files at the same time, but the tests in one file one by one. So setup-2 and -3 load this file too, and each runs its share.
+const shares = 3;
+const share = globalThis.share ?? 0;
+let turn = 0;
+const test = (name, run) => turn++ % shares === share && nodeTest(name, run);
+
 const home = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rooms = [];
 const realPath = process.env.PATH;
 let root;
+let template;
 let tools;
 
 const map = "- app: greets people\n    in: src\n- the rest: tests and settings\n    in: tests, .github/workflows, README.md\n";
@@ -48,7 +55,9 @@ const bakery = (...args) => {
 };
 const before = (command) => {
   const input = JSON.stringify({ cwd: root, tool_name: "Bash", tool_input: { command } });
-  return spawnSync("node", [path.join(home, "hooks/run.js"), "before"], { input, encoding: "utf8" }).stdout;
+  // Inside a real Claude session this variable points at the real project, and the hook would write there.
+  const { CLAUDE_PROJECT_DIR, ...env } = process.env;
+  return spawnSync("node", [path.join(home, "hooks/run.js"), "before"], { input, env, encoding: "utf8" }).stdout;
 };
 const claude = (changes = {}) => {
   const script = {
@@ -59,23 +68,35 @@ const claude = (changes = {}) => {
 };
 const calls = () => readFileSync(path.join(tools, "calls"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
 
-beforeEach(() => {
+const newRoom = () => {
   const room = mkdtempSync(path.join(tmpdir(), "bakery-setup-test-"));
   rooms.push(room);
-  root = path.join(room, "project");
-  tools = path.join(room, "tools");
+  return room;
+};
+
+function buildTemplate() {
+  root = path.join(newRoom(), "project");
   mkdirSync(root);
-  mkdirSync(tools);
-  writeFileSync(path.join(tools, "claude"), standIn);
-  chmodSync(path.join(tools, "claude"), 0o755);
-  process.env.PATH = `${tools}:${realPath}`;
-  claude();
   git("init", "-q", "-b", "main");
   put("README.md", "hello\n");
   put("src/greet.sh", "echo hello # TODO say the name\necho bye # TODO wave\n");
   put("tests/greet.sh", 'test "$(sh src/greet.sh | head -1)" = hello\n');
   git("add", "-A");
   git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "start");
+  return root;
+}
+
+beforeEach(() => {
+  template ??= buildTemplate();
+  const room = newRoom();
+  root = path.join(room, "project");
+  tools = path.join(room, "tools");
+  cpSync(template, root, { recursive: true, preserveTimestamps: true });
+  mkdirSync(tools);
+  writeFileSync(path.join(tools, "claude"), standIn);
+  chmodSync(path.join(tools, "claude"), 0o755);
+  process.env.PATH = `${tools}:${realPath}`;
+  claude();
 });
 
 after(() => {
@@ -101,7 +122,7 @@ async function person(...moves) {
       keys.forEach((key, index) => setTimeout(() => input.write(key), 30 * (index + 1)));
     }
   });
-  const status = await setUp(root, { input, output, env: { NO_COLOR: "1" } });
+  const status = await setUp(root, { input, output, env: { NO_COLOR: "1" }, logoTime: 0 });
   assert.deepEqual(moves, [], `never got there. The screen said:\n${shown.slice(-600)}`);
   const last = shown.split("\x1b[?1049l")[1];
   return { status, shown, last };

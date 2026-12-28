@@ -30,9 +30,9 @@ const commands = {
     console.log(drawMap(root, part) || (part ? `"${part}" is not on the map.` : "The map is empty."));
   },
 
-  check(options) {
+  async check(options) {
     const forPr = options.includes("--pr");
-    const { ok, results, skipped } = fullCheck(root, { forPr });
+    const { ok, results, skipped } = await fullCheck(root, { forPr });
     for (const { name, problems } of results) {
       console.log(`${problems.length ? "FAIL" : "pass"}  ${name}`);
       if (problems.length) console.log(`\n${describeProblems(problems)}\n`);
@@ -111,7 +111,9 @@ const commands = {
 
   approve([group]) {
     if (!groups.includes(group)) stop(`Approve one of: ${groups.join(", ")}`);
-    console.log(`Approved ${group}: ${approve(root, readConfig(root), group)} file(s).`);
+    const config = readConfig(root);
+    if (config.broken) stop(config.broken);
+    console.log(`Approved ${group}: ${approve(root, config, group)} file(s).`);
   },
 };
 
@@ -138,4 +140,4 @@ if (command !== "setup" && !commands[command]) stop(usage);
 if (!root) stop("This is not a git repository.");
 if (command === "setup") process.exit(await setUp(root));
 if (!readConfig(root)) stop("The bakery is not set up here. Run: bakery setup");
-commands[command](rest);
+await commands[command](rest);

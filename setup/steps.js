@@ -81,7 +81,7 @@ if (!isMainThread && workerData?.step) {
   const { root, step } = workerData;
   let problem;
   try {
-    problem = steps[step].works(root);
+    problem = readConfig(root)?.broken ?? steps[step].works(root);
   } catch (error) {
     problem = `The bakery could not read what you wrote: ${error.message}`;
   }

@@ -38,15 +38,15 @@ You say yes by typing `approve rules`, `approve tests` or `approve plan`. Claude
 
 ## What stops a change
 
-These pass or fail, and no AI decides. They run while Claude works, and again on GitHub.
+These pass or fail, and no AI decides. They run while Claude works, and all but the last one run again on GitHub.
 
 | Check | What it refuses |
 | --- | --- |
 | The map matches the project | A file nobody has a place for, or a part using one it should not |
 | Your checks | Anything your project already runs, plus the rules Claude wrote with you |
 | Tests and rules are the approved ones | A test or rule that changed without your yes |
-| Someone used the app | A pull request before Claude tried this version of the app |
 | Held-back tests | Code that only works for the tests Claude can see |
+| Claude says it used the app | A pull request before Claude wrote down what it tried in this version |
 
 The one who writes the code does not write the tests. A separate helper writes them from what you typed, word for word, and never sees the code.
 
@@ -54,7 +54,7 @@ Every bug gets a test before it gets fixed. `bakery bug` runs that test while th
 
 ## The project map
 
-`.bakery/map.md` is a tree of what your project does and where each part lives. Claude reads it first. The checks compare it with the real code, so it cannot go out of date.
+`.bakery/map.md` is a tree of what your project does and where each part lives. Claude reads it first. The checks compare it with the real code, and refuse a file without a place, a place without files, or a use the map does not allow. They cannot tell whether a description is still true.
 
 ```
 - booking: books a visit

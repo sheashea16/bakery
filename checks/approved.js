@@ -1,8 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { filesUnder, hashFile, hashText, oldProblemsFile, settingsFile } from "./project.js";
+import { allFiles, filesUnder, hashFile, hashText, oldProblemsFile, readJson, recordFile, settingsFile } from "./project.js";
 
-const recordFile = ".bakery/approved.json";
 export const groups = ["plan", "tests", "rules"];
 const ruleFiles = [".bakery/examples", ".bakery/checks", oldProblemsFile];
 
@@ -15,29 +14,31 @@ function writeRecord(root, record) {
   writeFileSync(path.join(root, recordFile), `${JSON.stringify(record, null, 2)}\n`);
 }
 
-function snapshot(root, config, group) {
-  if (group === "rules") return { ...hashAll(root, [settingsFile, ...ruleFiles.flatMap((place) => filesUnder(root, place))]), ...hashLocked(root, config.locked) };
-  return hashAll(root, group === "plan" ? filesUnder(root, ".bakery/plans") : config.tests.flatMap((folder) => filesUnder(root, folder)));
+function snapshot(root, config, group, all) {
+  const under = (place) => filesUnder(root, place, all);
+  if (group === "rules") return { ...hashAll(root, [settingsFile, ...ruleFiles.flatMap(under)]), ...hashLocked(root, config.locked, under) };
+  return hashAll(root, group === "plan" ? under(".bakery/plans") : config.tests.flatMap(under));
 }
 
 function hashAll(root, files) {
   return Object.fromEntries(files.map((file) => [file, hashFile(path.join(root, file))]));
 }
 
-function hashLocked(root, locked) {
+function hashLocked(root, locked, under) {
   return Object.fromEntries(
     locked.flatMap((entry) => {
       const [file, key] = entry.split("#");
       const full = path.join(root, file);
       if (!existsSync(full)) return [[entry, "missing"]];
-      if (key) return [[entry, hashText(JSON.stringify(JSON.parse(readFileSync(full, "utf8"))[key] ?? null))]];
-      return Object.entries(hashAll(root, filesUnder(root, file)));
+      if (key) return [[entry, hashText(JSON.stringify(readJson(root, file)[key] ?? null))]];
+      return Object.entries(hashAll(root, under(file)));
     }),
   );
 }
 
 export function approve(root, config, group) {
-  const record = { ...readRecord(root), [group]: snapshot(root, config, group) };
+  if (config.broken) throw new Error(config.broken);
+  const record = { ...readRecord(root), [group]: snapshot(root, config, group, allFiles(root)) };
   writeRecord(root, record);
   return Object.keys(record[group]).length;
 }
@@ -53,11 +54,11 @@ const explain = {
   rules: { noun: "rule or setting", why: "Loosening a rule is not a way to pass it.", fix: 'Show the person what changed and why. They approve it by typing "approve rules".' },
 };
 
-export function checkApproved(root, config) {
+export function checkApproved(root, config, all) {
   const record = readRecord(root);
   return groups.flatMap((group) => {
     const approved = record[group] ?? {};
-    const now = snapshot(root, config, group);
+    const now = snapshot(root, config, group, all);
     const howChanged = (file) => (!now[file] || now[file] === "missing" ? "deleted" : approved[file] ? "changed" : "added");
     const changed = [...new Set([...Object.keys(approved), ...Object.keys(now)])].filter((file) => approved[file] !== now[file]);
     const { noun, why, fix } = explain[group];

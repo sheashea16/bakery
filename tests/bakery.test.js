@@ -1,15 +1,23 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { after, beforeEach, test } from "node:test";
+import { after, beforeEach, test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
 import { ownerOf, readMap } from "../checks/map.js";
+
+// Node runs test files at the same time, but the tests in one file one by one. So bakery-2, -3 and -4 load this file too, and each runs its share.
+const shares = 4;
+const share = globalThis.share ?? 0;
+let turn = 0;
+const test = (name, run) => turn++ % shares === share && nodeTest(name, run);
 
 const home = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rooms = [];
 let root;
+let template;
 
 const settings = {
   base: "main",
@@ -50,9 +58,14 @@ const bakery = (...args) => {
   const { status, stdout, stderr } = spawnSync(path.join(home, "oven/bakery"), args, { cwd: root, encoding: "utf8" });
   return { passed: status === 0, text: stdout + stderr };
 };
+// Inside a real Claude session this variable points at the real project, and the hooks would write there.
+const cleanEnv = () => {
+  const { CLAUDE_PROJECT_DIR, ...env } = process.env;
+  return env;
+};
 const hook = (moment, event = {}) => {
   const input = JSON.stringify({ cwd: root, ...event });
-  const { stdout, stderr, status } = spawnSync("node", [path.join(home, "hooks/run.js"), moment], { input, encoding: "utf8" });
+  const { stdout, stderr, status } = spawnSync("node", [path.join(home, "hooks/run.js"), moment], { input, env: cleanEnv(), encoding: "utf8" });
   assert.equal(status, 0, stderr);
   return stdout;
 };
@@ -60,10 +73,14 @@ const use = (tool, input, agent) => hook("before", { tool_name: tool, tool_input
 const wrote = (file, agent) => hook("after", { tool_name: "Write", tool_input: { file_path: path.join(root, file) }, ...(agent && { agent_type: agent }) });
 const at = (file) => ({ file_path: path.join(root, file) });
 
-beforeEach(() => {
+const newRoom = () => {
   const room = mkdtempSync(path.join(tmpdir(), "bakery-test-"));
   rooms.push(room);
-  root = path.join(room, "project");
+  return path.join(room, "project");
+};
+
+function buildTemplate() {
+  root = newRoom();
   mkdirSync(root);
   git("init", "-q", "-b", "main");
   put("tool.json", '{"rules":["all"],"version":1}');
@@ -78,6 +95,13 @@ beforeEach(() => {
   for (const group of ["tests", "rules"]) bakery("approve", group);
   git("add", "-A");
   git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "start");
+  return root;
+}
+
+beforeEach(() => {
+  template ??= buildTemplate();
+  root = newRoom();
+  cpSync(template, root, { recursive: true, preserveTimestamps: true });
 });
 
 after(() => rooms.forEach((room) => rmSync(room, { recursive: true, force: true })));
@@ -215,7 +239,7 @@ test("Claude can run bakery by name, even before the project is set up", () => {
   rmSync(path.join(root, ".bakery"), { recursive: true });
   const file = path.join(root, "..", "environment");
   const input = JSON.stringify({ cwd: root });
-  spawnSync("node", [path.join(home, "hooks/run.js"), "start"], { input, env: { ...process.env, CLAUDE_ENV_FILE: file } });
+  spawnSync("node", [path.join(home, "hooks/run.js"), "start"], { input, env: { ...cleanEnv(), CLAUDE_ENV_FILE: file } });
   const found = execFileSync("bash", ["-c", `. '${file}'; which -a bakery`], { encoding: "utf8" });
   assert.ok(found.split("\n").includes(path.join(home, "oven/bakery")), found);
 });
@@ -883,4 +907,240 @@ test("audit: an approval typed while Claude works does not count as a change Cla
   says("what is this?");
   assert.match(says("approve tests"), /The person approved the tests/);
   letThrough(hook("finish"), "only the record of the approval changed");
+});
+
+const breakSettings = () => put(".bakery/bakery.json", "{ broken");
+const unreadable = {
+  "is broken": { breakIt: breakSettings, named: true },
+  "is gone": { breakIt: () => rmSync(path.join(root, ".bakery/bakery.json")), named: true },
+  "has tests that are not a list": { breakIt: () => put(".bakery/bakery.json", JSON.stringify({ ...settings, tests: "tests" })), named: false },
+};
+
+for (const [how, { breakIt, named }] of Object.entries(unreadable)) {
+  test(`settings: the stops stay on when bakery.json ${how}, until it is repaired`, () => {
+    says("build it");
+    code(broken);
+    breakIt();
+    assert.match(hook("finish"), /"decision":"block"/);
+    assert.match(openPullRequest(), /"deny"/);
+    assert.match(use("mcp__hearthbot__no_reply_needed", {}), /"deny"/);
+    const text = refused(named ? /bakery\.json/ : /./);
+    assert.doesNotMatch(text, /\n +at .*:\d+:\d+/, "a crash is not an answer");
+    if (named) assert.equal(use("Edit", at(".bakery/bakery.json")), "", "Claude can repair it");
+    put(".bakery/bakery.json", JSON.stringify(settings));
+    code(good);
+    assert.equal(hook("finish"), "");
+  });
+}
+
+test("settings: Claude hears that bakery.json is broken right after writing it", () => {
+  breakSettings();
+  assert.match(wrote(".bakery/bakery.json"), /"decision":"block".*bakery\.json/);
+});
+
+test("settings: rules that cannot be read cannot be approved", () => {
+  breakSettings();
+  assert.doesNotMatch(says("approve rules"), /The person approved/);
+  put(".bakery/bakery.json", JSON.stringify(settings));
+  assert.ok(bakery("check").passed, "the approval from before still counts");
+});
+
+test("settings: Claude cannot finish when a file with a locked part cannot be read", () => {
+  says("build it");
+  put("tool.json", "{ broken");
+  assert.match(hook("finish"), /"decision":"block"/);
+});
+
+test("commands that only mention approving, setting up or a pull request are allowed", () => {
+  code(broken);
+  const commands = [
+    "cat .bakery/approved.json",
+    "git add .bakery/approved.json parts",
+    "git diff -- .bakery/approved.json",
+    'grep -rn "bakery approve" README.md',
+    'git commit -m "explain bakery approve rules"',
+    'git commit -m "why gh pr create is held"',
+    "grep -rn 'gh pr create' docs",
+    "cat > notes.md <<'EOF'\nrun bakery approve rules, then gh pr create\nEOF",
+    'echo "run bakery setup first"',
+  ];
+  for (const command of commands) assert.equal(use("Bash", { command }), "", command);
+});
+
+test("Claude cannot approve or set up, however the command is written", () => {
+  const commands = [
+    "bakery approve rules",
+    "cd parts && bakery approve tests",
+    'node "/a b/oven/bakery" approve rules',
+    '"/a b/oven/bakery" approve rules',
+    "X=1 bakery approve rules",
+    'echo "$(bakery approve rules)"',
+    "echo `bakery approve rules`",
+    'bash -c "bakery approve rules"',
+    'echo "bakery approve rules" | sh',
+    "bash <<'EOF'\nbakery approve rules\nEOF",
+    "(bakery approve rules)",
+    "if true; then bakery approve rules; fi",
+    "bakery setup",
+  ];
+  for (const command of commands) assert.match(use("Bash", { command }), /"deny"/, command);
+});
+
+test("Claude cannot open a pull request with broken code, however the command is written", () => {
+  code(broken);
+  for (const command of ["gh pr create --fill", "gh pr new --fill", 'true && gh pr create -t "a b"']) assert.match(use("Bash", { command }), /"deny"/, command);
+});
+
+test("Claude cannot change the record of approvals with a command", () => {
+  const commands = [
+    "echo {} > .bakery/approved.json",
+    'echo {} > ".bakery/approved.json"',
+    "cp x .bakery/approved.json",
+    "rm .bakery/approved.json",
+    "sed -i s/a/b/ .bakery/approved.json",
+    "cat x | tee .bakery/approved.json",
+  ];
+  for (const command of commands) assert.match(use("Bash", { command }), /"deny"/, command);
+});
+
+// Claude starts in an empty folder and hears the person there. The project comes into that folder later.
+const startWithoutProject = (prompt) => {
+  const folder = path.join(path.dirname(root), "workspace");
+  mkdirSync(folder);
+  const session_id = `test-${randomUUID()}`;
+  const from = (moment, event = {}) => hook(moment, { cwd: folder, session_id, ...event });
+  from("message", { prompt });
+  const arrive = () => {
+    renameSync(root, path.join(folder, "project"));
+    root = path.join(folder, "project");
+  };
+  const look = (event = {}) => from("before", { tool_name: "Bash", tool_input: { command: "ls" }, ...event });
+  return { from, arrive, look };
+};
+const nothingAsked = (why) => assert.equal(existsSync(path.join(root, ".bakery/.state/request.md")), false, why);
+
+test("early message: is saved once when the project arrives later, and the next one is added", () => {
+  const { from, arrive, look } = startWithoutProject(wake(message("make it red")));
+  arrive();
+  look();
+  assert.equal(request(), "make it red\n");
+  look();
+  assert.equal(request(), "make it red\n");
+  from("message", { prompt: wake(message("and round")) });
+  assert.equal(request(), "make it red\n\nand round\n");
+});
+
+test("early message: comes first when the next message is what finds the project", () => {
+  const { from, arrive } = startWithoutProject(wake(message("make it red")));
+  arrive();
+  from("message", { prompt: wake(message("and round")) });
+  assert.equal(request(), "make it red\n\nand round\n");
+});
+
+test("early message: another session does not get it", () => {
+  const { arrive, look } = startWithoutProject(wake(message("make it red")));
+  arrive();
+  look({ session_id: `test-${randomUUID()}` });
+  nothingAsked("these words belong to another session");
+  look();
+  assert.equal(request(), "make it red\n");
+});
+
+test("early message: words that are not from the person are not saved later either", () => {
+  const { arrive, look } = startWithoutProject(automatic());
+  arrive();
+  look();
+  nothingAsked("only an automatic message came");
+});
+
+test("early message: does not replace a request the project already has", () => {
+  says("already here");
+  const { arrive, look } = startWithoutProject(wake(message("make it red")));
+  arrive();
+  look();
+  assert.equal(request(), "already here\n");
+});
+
+test("early message: a project that arrives broken holds Claude only after it changed something", () => {
+  code(broken);
+  git("add", "-A");
+  git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "broken");
+  const { from, arrive, look } = startWithoutProject(wake(message("make it red")));
+  arrive();
+  look();
+  assert.equal(from("finish"), "", "Claude changed nothing");
+  code("add() { echo 1; }\n");
+  assert.match(from("finish"), /"decision":"block"/);
+});
+
+test("early message: files changed before Claude's first look do not become the starting point", () => {
+  const { from, arrive, look } = startWithoutProject(wake(message("make it red")));
+  arrive();
+  code(broken);
+  look();
+  assert.match(from("finish"), /"decision":"block"/);
+});
+
+// Checks can write here without changing the project.
+const beside = (file) => path.join(path.dirname(root), file);
+const note = (word) => `echo ${word} >> '${beside("log")}'`;
+const noted = () => (existsSync(beside("log")) ? readFileSync(beside("log"), "utf8") : "");
+const times = (word) => noted().split("\n").filter((line) => line === word).length;
+
+test("speed: a check that passed on this version does not run again", () => {
+  change({ checks: { quick: note("quick"), slow: { run: note("slow"), when: "pr" } } });
+  says("build it");
+  code(good);
+  for (const time of ["first", "second"]) assert.ok(bakery("check").passed, time);
+  assert.equal(noted(), "quick\n");
+  assert.equal(hook("finish"), "");
+  assert.equal(noted(), "quick\n", "finishing uses the same answer");
+  for (const time of ["first", "second"]) assert.ok(bakery("check", "--pr").passed, time);
+  assert.equal(noted(), "quick\nslow\n", "only the slow one was left to run");
+  assert.equal(openPullRequest(), "", "every check passed on this version");
+});
+
+test("speed: any change makes the checks run again", () => {
+  put("parts/add/extra.sh", "true\n");
+  const checks = { quick: note("quick"), slow: { run: note("slow"), when: "pr" } };
+  change({ checks });
+  bakery("check", "--pr");
+  assert.deepEqual([times("quick"), times("slow")], [1, 1]);
+  const changes = {
+    "a changed file": () => code(good),
+    "a new file": () => put("parts/add/more.sh", "true\n"),
+    "a deleted file": () => rmSync(path.join(root, "parts/add/extra.sh")),
+    "a changed setting": () => change({ checks, mostly: "the same" }),
+  };
+  let runs = 1;
+  for (const [what, make] of Object.entries(changes)) {
+    make();
+    assert.ok(bakery("check", "--pr").passed, what);
+    runs++;
+    assert.deepEqual([times("quick"), times("slow")], [runs, runs], what);
+  }
+});
+
+test("speed: a check that failed always runs again, and one that passed next to it does not", () => {
+  change({ checks: { fine: note("fine"), waits: `${note("waits")}; test -e '${beside("ready")}'` } });
+  for (const time of ["first", "second"]) assert.equal(bakery("check").passed, false, time);
+  assert.deepEqual([times("fine"), times("waits")], [1, 2]);
+  writeFileSync(beside("ready"), "");
+  assert.ok(bakery("check").passed, "nothing in the project changed, but the check passes now");
+  assert.deepEqual([times("fine"), times("waits")], [1, 3]);
+});
+
+test("speed: quick checks run at the same time", () => {
+  const meet = (mine, other) => `touch '${beside(mine)}'; for i in $(seq 50); do test -e '${beside(other)}' && exit 0; sleep 0.1; done; exit 1`;
+  change({ checks: { left: meet("left", "right"), right: meet("right", "left") } });
+  const { passed, text } = bakery("check");
+  assert.ok(passed, text);
+});
+
+test("speed: checks for a pull request run after the quick ones, and one at a time", () => {
+  const alone = { run: `${note("start")}; sleep 0.3; ${note("end")}`, when: "pr" };
+  change({ checks: { one: alone, quick: `sleep 0.3; ${note("quick")}`, two: alone } });
+  const { passed, text } = bakery("check", "--pr");
+  assert.ok(passed, text);
+  assert.equal(noted(), "quick\nstart\nend\nstart\nend\n");
 });
