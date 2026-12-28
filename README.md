@@ -1,4 +1,9 @@
-# Bakery
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+    <img src="docs/banner-light.svg" alt="Bakery" width="592">
+  </picture>
+</h1>
 
 A compiler for your taste.
 
