@@ -1,13 +1,13 @@
 # Map
 
 - command: the `bakery` command that people, Claude and GitHub run
-    in: bin, action.yml
+    in: command, action.yml
     uses: checks, setup
-    try: node bin/bakery check
+    try: node command/bakery check
 - setup: the slides that set up the bakery in a project, and what happens behind them
     in: setup
     uses: checks
-    try: node bin/bakery setup
+    try: node command/bakery setup
 - checks: decides whether a change passes
     in: checks
 - hooks: runs the checks while Claude works, and keeps it in the loop

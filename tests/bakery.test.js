@@ -47,7 +47,7 @@ const change = (changes) => {
   bakery("approve", "rules");
 };
 const bakery = (...args) => {
-  const { status, stdout, stderr } = spawnSync(path.join(home, "bin/bakery"), args, { cwd: root, encoding: "utf8" });
+  const { status, stdout, stderr } = spawnSync(path.join(home, "command/bakery"), args, { cwd: root, encoding: "utf8" });
   return { passed: status === 0, text: stdout + stderr };
 };
 const hook = (moment, event = {}) => {
@@ -209,6 +209,19 @@ test("tries each check on its good and bad example", () => {
   assert.match(text, /works +no TODO\nno examples +works/);
   put(".bakery/examples/no TODO/bad-2.sh", "# to do later\n");
   assert.match(bakery("try").text, /wrong +no TODO\n +got this one wrong: .*bad-2/);
+});
+
+test("Claude can run bakery by name, even before the project is set up", () => {
+  rmSync(path.join(root, ".bakery"), { recursive: true });
+  const file = path.join(root, "..", "environment");
+  const input = JSON.stringify({ cwd: root });
+  spawnSync("node", [path.join(home, "hooks/run.js"), "start"], { input, env: { ...process.env, CLAUDE_ENV_FILE: file } });
+  const found = execFileSync("bash", ["-c", `. '${file}'; which -a bakery`], { encoding: "utf8" });
+  assert.ok(found.split("\n").includes(path.join(home, "command/bakery")), found);
+});
+
+test("the plugin has no bin folder, because Claude's website refuses one", () => {
+  assert.equal(existsSync(path.join(home, "bin")), false);
 });
 
 test("Claude cannot approve, write tests or read held-back ones", () => {
