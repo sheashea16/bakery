@@ -6,7 +6,7 @@
     {
       "name": "bakery",
       "source": "./",
-      "description": "Being rebuilt smaller. Does nothing yet."
+      "description": "Turns a request into pull requests that are ready to review."
     }
   ]
 }

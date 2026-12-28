@@ -7,9 +7,7 @@
 
 A compiler for your taste.
 
-A Claude Code plugin that will check Claude's work before you see it.
-
-**It is being rebuilt smaller, and does nothing yet.** The pieces are coming back one at a time.
+A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has one skill, [`bake`](skills/bake/SKILL.md), which turns a request into pull requests that are ready to review.
 
 The larger version it replaces is on the [`full-version`](https://github.com/sheashea16/bakery/tree/full-version) branch.
 
