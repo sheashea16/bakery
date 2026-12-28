@@ -9,15 +9,12 @@ A compiler for your taste.
 
 A compiler refuses code that breaks the rules of a language. Bakery is a Claude Code plugin that does the same for the way you like software built: if a change breaks one of your practices, it does not go in. It works in any project, in any language.
 
-```mermaid
-graph LR
-  Ask[You ask] --> Tests --> Write --> Check --> Use[Use it] --> Audit --> PR[Pull request]
-  Check -- fails --> Write
-  Use -- does not work --> Write
-  Audit -- shows a bug --> Write
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/loop-dark.svg">
+  <img src="docs/loop-light.svg" alt="You ask, tests, write, check, pull request. If anything fails, Claude goes back to write." width="760">
+</picture>
 
-Claude goes around until everything passes, then opens the pull request. When the same thing fails three times, it stops and asks you.
+Check means your checks pass, Claude has used the app and, if you turn it on, ChatGPT has looked for bugs. Claude goes around until everything passes, then opens the pull request. When the same thing fails three times, it stops and asks you.
 
 ## Install
 
