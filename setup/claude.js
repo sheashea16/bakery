@@ -22,12 +22,12 @@ export async function whyNoClaude() {
 }
 
 // One conversation with Claude, so each step remembers what the one before it saw.
-// With a schema, Claude answers from what it was given and opens nothing. Without one, it can read the project and write only the bakery's own files. It can never run commands: the bakery runs the checks and tells Claude what happened.
+// With a schema, Claude only reads the project and answers. Without one, it can also write only the bakery's own files. It can never run commands: the bakery runs the checks and tells Claude what happened.
 export function talkToClaude(root, signal) {
   let session = null;
   return async (message, schema) => {
     const args = ["-p", "--output-format", "json", "--permission-mode", "dontAsk", "--strict-mcp-config"];
-    if (schema) args.push("--tools", "", "--json-schema", JSON.stringify(schema));
+    if (schema) args.push("--tools", "Read,Grep,Glob", "--json-schema", JSON.stringify(schema));
     else args.push("--tools", "Read,Grep,Glob,Edit,Write", "--allowedTools", "Edit(.bakery/**)", "Edit(.github/workflows/bakery-check.yml)");
     if (session) args.push("--resume", session);
     const { output, errors } = await run("claude", args, { cwd: root, input: message, env: { BAKERY_SETUP: "1" }, signal });

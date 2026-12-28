@@ -6,7 +6,6 @@ import { approve } from "../checks/approved.js";
 import { countOld } from "../checks/old.js";
 import { bakeryHome, clearState, git, mapFile, readConfig, settingsFile } from "../checks/project.js";
 import { addPlugin, run, talkToClaude, whyNoClaude } from "./claude.js";
-import { lookAt } from "./look.js";
 import { fetchRecipes, ownRecipes, readLink, saveRecipe } from "./recipes.js";
 import { openSlides, plain, Stopped, wrap } from "./slides.js";
 import { steps, tryStep } from "./steps.js";
@@ -98,7 +97,7 @@ function guide(part) {
 function lookAround(root, talk) {
   const old = hasFile(root, mapFile) ? `\n\nThere is a map already. Keep what is right:\n${readFileSync(path.join(root, mapFile), "utf8")}` : "";
   return talk(
-    `You are setting up the bakery in this project, one step at a time. The bakery talks to the person, runs every command and approves the result.\n\nFirst step: answer with the map, from the page about the project below. You cannot open files in this step.\n- Every file needs a place, also ${workflow}, which the bakery adds.\n- One part for each job, not one for each folder. Use /** for a folder whose insides belong together.\n\n${guide(1)}\n\n# The project\n\n${lookAt(root)}${old}`,
+    `You are setting up the bakery in this project, one step at a time. The bakery talks to the person, runs every command and approves the result.\n\nFirst step: look around the project and answer with the map. See which folders and files there are first, then open only the files you need to know what a part does.\n- Every file needs a place, also ${workflow}, which the bakery adds.\n- One part for each job, not one for each folder. Use /** for a folder whose insides belong together.\n\n${guide(1)}${old}`,
     mapSchema,
   );
 }
@@ -188,7 +187,7 @@ async function writeMap(root, { picked, looking, talk, settings }) {
 
 async function writeStep(root, name, talk, first) {
   const parts = [...(first ? [2] : []), ...(name === "lint" ? [3] : [])].map(guide);
-  let message = ["Next step.", steps[name].ask, "You have the page about the project, so open only the files this step needs.", ...parts].join("\n\n");
+  let message = ["Next step.", steps[name].ask, "Open only the files this step needs.", ...parts].join("\n\n");
   for (let tries = 1; ; tries++) {
     await talk(message);
     const problem = await tryStep(root, name);

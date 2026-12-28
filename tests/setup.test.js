@@ -6,7 +6,6 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { after, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { lookAt } from "../setup/look.js";
 import { readLink, saveRecipe } from "../setup/recipes.js";
 import { setUp } from "../setup/setup.js";
 import { plain, wrap } from "../setup/slides.js";
@@ -128,32 +127,12 @@ test("setup: Claude gets no way to run commands, and may only write the bakery's
   const talks = calls().filter(([first]) => first === "-p");
   assert.equal(talks.length, 4);
   const [look, ...steps] = talks;
-  assert.equal(look[look.indexOf("--tools") + 1], "", "looking around opens no files");
+  assert.equal(look[look.indexOf("--tools") + 1], "Read,Grep,Glob", "looking around writes nothing");
   for (const args of steps) {
     assert.equal(args[args.indexOf("--tools") + 1], "Read,Grep,Glob,Edit,Write");
     assert.equal(args[args.indexOf("--permission-mode") + 1], "dontAsk");
     assert.deepEqual(args.filter((word) => word.startsWith("Edit(")), ["Edit(.bakery/**)", "Edit(.github/workflows/bakery-check.yml)"]);
   }
-});
-
-test("look: one page that says what is where, and leaves hidden files closed", () => {
-  put(".env.example", "KEY=very-secret\n");
-  put("src/deep/er/one.sh", "echo deeper\n");
-  put("src/picture.png", "\0\0");
-  const page = lookAt(root);
-  assert.match(page, /^6 files\./);
-  assert.match(page, /\. \(2\): \.env\.example, README\.md/);
-  assert.match(page, /src\/deep\/er \(1\): one\.sh/);
-  assert.match(page, /README\.md, the start:\nhello/);
-  assert.match(page, /src\/greet\.sh\n    echo hello/);
-  assert.doesNotMatch(page, /very-secret/);
-});
-
-test("look: the page stays small in a huge project, and still names every top folder", () => {
-  for (let part = 0; part < 20; part++) for (let i = 0; i < 100; i++) put(`part${part}/some/folder${i}/file.txt`, `${"a long line ".repeat(30)}\n`.repeat(5));
-  const page = lookAt(root);
-  assert.ok(page.length < 23000, `${page.length}`);
-  for (let part = 0; part < 20; part++) assert.match(page, new RegExp(`^part${part}/`, "m"));
 });
 
 test("setup: only what was picked is set up", async () => {
