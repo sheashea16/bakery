@@ -1,9 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { filesUnder, hashFile, hashText, settingsFile } from "./project.js";
+import { filesUnder, hashFile, hashText, oldProblemsFile, settingsFile } from "./project.js";
 
 const recordFile = ".bakery/approved.json";
 export const groups = ["plan", "tests", "rules"];
+const ruleFiles = [".bakery/examples", ".bakery/checks", oldProblemsFile];
 
 function readRecord(root) {
   const file = path.join(root, recordFile);
@@ -15,7 +16,7 @@ function writeRecord(root, record) {
 }
 
 function snapshot(root, config, group) {
-  if (group === "rules") return { ...hashAll(root, [settingsFile, ...filesUnder(root, ".bakery/examples")]), ...hashLocked(root, config.locked) };
+  if (group === "rules") return { ...hashAll(root, [settingsFile, ...ruleFiles.flatMap((place) => filesUnder(root, place))]), ...hashLocked(root, config.locked) };
   return hashAll(root, group === "plan" ? filesUnder(root, ".bakery/plans") : config.tests.flatMap((folder) => filesUnder(root, folder)));
 }
 

@@ -7,11 +7,14 @@ import { pullRequestFacts } from "../checks/facts.js";
 import { drawMap } from "../checks/map.js";
 import { bakeryHome, filesUnder, findRoot, fingerprint, git, hashFile, projectFiles, readConfig, readState, runShell, writeState } from "../checks/project.js";
 import { describeProblems, fullCheck, tryChecks } from "../checks/run.js";
+import { setUp } from "../setup/setup.js";
 
-const usage = `bakery map [part]         show the project as a tree, or one branch of it
+const usage = `bakery setup             set up the bakery in this project (only you can do this, not Claude)
+bakery map [part]         show the project as a tree, or one branch of it
 bakery check [--pr]       run the checks, with --pr also the slow ones
 bakery try                try every check on its good and bad examples
 bakery ask "<question>"   let Claude stop unfinished, with a question for you
+bakery used "<what>"      say what you tried in the app and what happened
 bakery outside <job>      hand the tests or the audit to another company's model
 bakery facts              what every pull request has to say
 bakery approve <what>     plan, tests or rules (only you can do this, not Claude)`;
@@ -50,6 +53,12 @@ const commands = {
     if (!words.length) stop("What is the question?");
     writeState(root, "question", words.join(" "));
     console.log("Now stop and put the question to the person.");
+  },
+
+  used(words) {
+    if (!words.length) stop("What did you try, and what happened?");
+    writeState(root, "used", JSON.stringify({ version: fingerprint(root), what: words.join(" ") }));
+    console.log("Noted for the pull request.");
   },
 
   outside([job]) {
@@ -113,7 +122,8 @@ function stop(message) {
   process.exit(1);
 }
 
-if (!commands[command]) stop(usage);
+if (command !== "setup" && !commands[command]) stop(usage);
 if (!root) stop("This is not a git repository.");
-if (!readConfig(root)) stop('The bakery is not set up here. Ask Claude to "set up the bakery".');
+if (command === "setup") process.exit(await setUp(root));
+if (!readConfig(root)) stop("The bakery is not set up here. Run: bakery setup");
 commands[command](rest);

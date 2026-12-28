@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 export const bakeryHome = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const settingsFile = ".bakery/bakery.json";
 export const mapFile = ".bakery/map.md";
+export const oldProblemsFile = ".bakery/old-problems.json";
 
 export function git(root, args, env = {}) {
   const result = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, env: { ...process.env, ...env } });
@@ -21,7 +22,7 @@ export function findRoot(start = process.cwd()) {
 export function readConfig(root) {
   const file = path.join(root, settingsFile);
   if (!existsSync(file)) return null;
-  const defaults = { base: "main", checks: {}, tests: [], heldBack: null, locked: [], imports: null, skipMarks: [], outside: {} };
+  const defaults = { base: "main", checks: {}, tests: [], heldBack: null, locked: [], imports: null, skipMarks: [], outside: {}, steps: null, app: null };
   return { ...defaults, ...JSON.parse(readFileSync(file, "utf8")) };
 }
 

@@ -9,7 +9,7 @@ const moment = process.argv[2];
 const event = JSON.parse(readFileSync(0, "utf8"));
 const root = findRoot(event.cwd);
 const config = root && readConfig(root);
-if (!config) process.exit(0);
+if (!config || process.env.BAKERY_SETUP) process.exit(0);
 
 const requestFile = ".bakery/.state/request.md";
 const sameFailureLimit = 3;
@@ -26,6 +26,7 @@ function insideProject(file) {
 function whyNotRun(command) {
   const heldBack = config.heldBack?.folder;
   if (/\bbakery['"]?\s+approve\b/.test(command)) return "Only the person can approve this. Show them what you want approved and ask.";
+  if (/\bbakery['"]?\s+setup\b/.test(command)) return "Only the person can run the setup, in their own terminal.";
   if (command.includes("approved.json")) return "Only the bakery writes the record of what was approved.";
   if (heldBack && helper !== "auditor" && command.includes(heldBack)) return "Those tests are held back, so that the code cannot be shaped around them.";
   if (/\bgh\s+pr\s+create\b/.test(command) || (/\bgh\s+api\b/.test(command) && /\/pulls(\s|['"]|$)/.test(command) && /\s-(X\s*POST|f|F)|--(field|raw-field|input)|--method\s+POST/.test(command))) return whyNoPullRequest();
@@ -35,6 +36,7 @@ function whyNotRun(command) {
 function whyNoPullRequest() {
   const now = fingerprint(root);
   if (config.outside.audit && readState(root, "audited") !== now) return 'This version has not been audited. Run "bakery outside audit" first.';
+  if (config.steps?.includes("app") && JSON.parse(readState(root, "used") ?? "{}").version !== now) return 'Nobody used the app on this version. Follow the verify skill, then run: bakery used "<what you tried and what happened>"';
   const checked = readState(root, "pr-check");
   return checked && JSON.parse(checked).version === now ? null : 'This version has not passed every check. Run "bakery check --pr" first.';
 }

@@ -2,6 +2,7 @@
 name: llm-as-a-judge
 description: Make a model that grades your AI's answers the way you would. Use when an AI's answers are too many to read yourself.
 metadata:
+  title: LLM as a judge
   made-by: sheashea16
 ---
 ## What you get

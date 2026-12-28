@@ -4,7 +4,7 @@ description: Prove that a change really works, by using the app and by picking t
 ---
 ## Always: use it
 
-Claude Code's own `/verify` starts the app and tries the change. Use it for every change a person could notice. If the project is hard to start, `/run-skill-generator` records how, once.
+Claude Code's own `/verify` starts the app and tries the change. Use it for every change a person could notice. If the project is hard to start, `/run-skill-generator` records how, once. `app` in `.bakery/bakery.json` says how to start this one.
 
 Follow the `try` line of the parts you changed, from the project map. Then use it badly: wrong input, twice, fast, on a small screen. For a website, drive a real browser with the tool the project has, or Playwright. Look at the pictures you take, and keep the ones that show the change for the pull request.
 

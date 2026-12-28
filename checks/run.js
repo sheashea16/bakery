@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { checkApproved } from "./approved.js";
 import { checkMap, checkPlace, ownerOf, readMap } from "./map.js";
+import { newProblems } from "./old.js";
 import { changedFiles, filesUnder, readConfig, runShell } from "./project.js";
 
 const tail = (text, count) => text.trimEnd().split("\n").slice(-count).join("\n");
@@ -42,9 +43,12 @@ export function fullCheck(root, { forPr = false } = {}) {
 const passes = (results) => results.every(({ problems }) => !problems.length);
 
 function runCommand(root, name, command, heldBackFolder) {
-  const { ok, output } = runShell(root, command);
+  const { ok, status, output } = runShell(root, command);
   if (heldBackFolder && output.includes(heldBackFolder)) return { name, problems: [showsHeldBack(command, heldBackFolder)] };
-  return { name, problems: ok ? [] : [{ where: command, what: `"${name}" failed.`, why: "", fix: "Fix the cause, not the message.", output: tail(output, 60) }] };
+  const added = ok ? [] : newProblems(root, name, { status, output });
+  if (added && !added.length) return { name, problems: [] };
+  const shown = added ? added.map(({ line }) => line).join("\n") : output;
+  return { name, problems: [{ where: command, what: `"${name}" failed.`, why: "", fix: "Fix the cause, not the message.", output: tail(shown, 60) }] };
 }
 
 const showsHeldBack = (command, folder) => ({
