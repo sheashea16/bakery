@@ -11,7 +11,7 @@ A compiler refuses code that breaks the rules of a language. Bakery is a Claude 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/loop-dark.svg">
-  <img src="docs/loop-light.svg" alt="You ask, tests, write, check, pull request. If anything fails, Claude goes back to write." width="760">
+  <img src="docs/loop-light.svg" alt="Prompt, tests, write, check, pull request. If anything fails, Claude goes back to write." width="760">
 </picture>
 
 ## Install
