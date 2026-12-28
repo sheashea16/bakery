@@ -13,6 +13,7 @@ export function pullRequestFacts(root) {
     section("Passed", passed),
     section("Did not run", skipped),
     `Checked by another company's model: ${audited}`,
+    section("Bugs fixed, each with a test that failed before the fix", JSON.parse(readState(root, "bugs") ?? "[]")),
     config.steps?.includes("app") && `Used like a person would: ${used.version === version ? used.what : "NO"}`,
     section("Rules skipped in the code", findSkips(root)),
     section("Rules or settings changed", settings),

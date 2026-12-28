@@ -343,6 +343,40 @@ test("audit: a bug it shows blocks the change, and a fix needs a new audit", () 
   assert.match(bakery("outside", "audit").text, /already audited 3 times/);
 });
 
+test("bug: only accepts a test that fails while the bug is there", () => {
+  change({ checks: { tests: "for t in tests/*.sh; do sh $t || exit 1; done" } });
+  hook("message", { prompt: "bake: zero is broken" });
+  const good = "add() { echo $(($1 + $2)); }\n";
+  const broken = 'add() { test "$1" = 0 && echo none || echo $(($1 + $2)); }\n';
+  const zero = '. parts/add/add.sh; test "$(add 0 0)" = 0 || { echo "zero gives $(add 0 0)"; exit 1; }\n';
+  put("parts/add/add.sh", broken);
+  put("tests/zero.sh", ". parts/add/add.sh; add 0 0\n");
+  assert.match(bakery("bug", "tests/zero.sh", "zero").text, /does not show the bug/);
+  put("tests/zero.sh", zero);
+  const { passed, text } = bakery("bug", "tests/zero.sh", "adding zero says none");
+  assert.ok(passed, text);
+  assert.match(text, /zero gives none/);
+  assert.equal(readFileSync(path.join(root, "tests/zero.sh"), "utf8"), zero, "the test is still there");
+  put("parts/add/add.sh", good);
+  assert.match(bakery("bug", "tests/zero.sh", "too late").text, /before you fix the code/);
+  bakery("approve", "tests");
+  assert.ok(bakery("check", "--pr").passed);
+  assert.match(bakery("facts").text, /Bugs fixed.*\n- adding zero says none \(tests\/zero\.sh\)\n\n/);
+  put("tests/add.sh", "false\n");
+  put("parts/add/add.sh", broken);
+  assert.match(bakery("bug", "tests/zero.sh", "zero").text, /also fail without/);
+  assert.match(bakery("bug", "parts/add/add.sh", "zero").text, /not in a test folder/);
+});
+
+test("bug: a test added to a file that was there counts too", () => {
+  change({ checks: { tests: "sh tests/add.sh" } });
+  put("parts/add/add.sh", "add() { echo 3; }\n");
+  const both = '. parts/add/add.sh\ntest "$(add 1 2)" = 3 && test "$(add 2 2)" = 4\n';
+  put("tests/add.sh", both);
+  assert.ok(bakery("bug", "tests/add.sh", "always says 3").passed);
+  assert.equal(readFileSync(path.join(root, "tests/add.sh"), "utf8"), both);
+});
+
 test("an outside model writes tests without seeing the code", () => {
   change({ outside: { tests: "test ! -e parts && grep -q 'bake it' .bakery/.state/request.md && cat > /dev/null && echo true > tests/outside.sh" } });
   hook("message", { prompt: "bake it" });

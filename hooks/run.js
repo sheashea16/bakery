@@ -61,7 +61,7 @@ function whyNotTouch(tool, target) {
 function keepRequest(words) {
   const isNew = /^\s*\/?(bakery:)?bake\b/i.test(words) || readState(root, "request-done") !== null || readState(root, "request.md") === null;
   writeState(root, "request.md", `${isNew ? "" : `${readState(root, "request.md")}\n`}${words}\n`);
-  clearState(root, "request-done", ...(isNew ? ["audits"] : []));
+  clearState(root, "request-done", ...(isNew ? ["audits", "bugs"] : []));
 }
 
 function timesFailed(results) {

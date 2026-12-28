@@ -50,6 +50,8 @@ These pass or fail, and no AI decides. They run while Claude works, and again on
 
 The one who writes the code does not write the tests. A separate helper writes them from what you typed, word for word, and never sees the code.
 
+Every bug gets a test before it gets fixed. `bakery bug` runs that test while the bug is still there, and refuses it if it passes. The test stays, so the bug cannot come back.
+
 ## The project map
 
 `.bakery/map.md` is a tree of what your project does and where each part lives. Claude reads it first. The checks compare it with the real code, so it cannot go out of date.

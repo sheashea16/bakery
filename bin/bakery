@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } f
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { approve, approveTests, groups } from "../checks/approved.js";
+import { proveBug } from "../checks/bug.js";
 import { pullRequestFacts } from "../checks/facts.js";
 import { drawMap } from "../checks/map.js";
 import { bakeryHome, filesUnder, findRoot, fingerprint, git, hashFile, projectFiles, readConfig, readState, runShell, writeState } from "../checks/project.js";
@@ -14,6 +15,7 @@ bakery map [part]         show the project as a tree, or one branch of it
 bakery check [--pr]       run the checks, with --pr also the slow ones
 bakery try                try every check on its good and bad examples
 bakery ask "<question>"   let Claude stop unfinished, with a question for you
+bakery bug <test> "<what>" see that a bug's test fails, before the fix
 bakery used "<what>"      say what you tried in the app and what happened
 bakery outside <job>      hand the tests or the audit to another company's model
 bakery facts              what every pull request has to say
@@ -53,6 +55,16 @@ const commands = {
     if (!words.length) stop("What is the question?");
     writeState(root, "question", words.join(" "));
     console.log("Now stop and put the question to the person.");
+  },
+
+  bug([file, ...words]) {
+    if (!file || !words.length) stop("Which test file, and what goes wrong?");
+    if (!existsSync(path.join(root, file))) stop(`There is no ${file}.`);
+    const { problem, output } = proveBug(root, file);
+    if (problem) stop(problem);
+    const bugs = JSON.parse(readState(root, "bugs") ?? "[]");
+    writeState(root, "bugs", JSON.stringify([...bugs, `${words.join(" ")} (${file})`]));
+    console.log(`${output}\n\nThe test fails, and only because of ${file}. Read why above: it has to be the bug, not a mistake in the test. Then fix the code.`);
   },
 
   used(words) {
