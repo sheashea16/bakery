@@ -54,7 +54,7 @@ A tree of the parts of the project. Claude reads it before anything else, so kee
 ```
 
 - `steps`: what the person wants to pass before a pull request: `lint`, `tests`, `app` and `audit`. Ask them. With `app`, a pull request has to wait until Claude used the app.
-- `checks`: a command passes when it exits with 0. `one` is the same check for a single file, and runs right after a file ending in one of `kinds` is edited. `"when": "pr"` is for slow ones. `touching` runs it only when those parts of the map changed.
+- `checks`: a command passes when it exits with 0. `one` is the same check for a single file, and runs right after a file ending in one of `kinds` is edited. The quick ones run at the same time, so they should not write to the same files. `"when": "pr"` is for slow ones, which run after those, one by one. `touching` runs it only when those parts of the map changed.
 - `imports`: prints one line for each import between the project's own files, as `from-file -> to-file`. The bakery compares them with `uses`.
 - `heldBack`: tests the code writer cannot read. `show` picks the lines with the names of failed ones. The normal test command must leave this folder out.
 - `locked`: files, folders or one part of a JSON file that could switch a check off, such as the linter's own settings.

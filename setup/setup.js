@@ -34,10 +34,11 @@ export async function setUp(root, streams = {}) {
   };
   for (const signal of closing) process.once(signal, closed);
   try {
-    const problem = await slides.during(Promise.all([whyNoClaude(), pause(1500)]).then(([reason]) => reason), (spin) => `${slides.logo()}\n\n${spin} Looking around your project...`);
+    const problem = await slides.during(Promise.all([whyNoClaude(), pause(streams.logoTime ?? 1500)]).then(([reason]) => reason), (spin) => `${slides.logo()}\n\n${spin} Looking around your project...`);
     if (problem) return end(slides, problem, 1);
 
-    const settings = readConfig(root);
+    const found = readConfig(root);
+    const settings = found?.broken ? null : found;
     const talk = talkToClaude(root, stop.signal);
     // Looking takes a minute or two, so it goes on while the person picks. Nothing is written yet.
     const looking = lookAround(root, talk);

@@ -50,10 +50,10 @@ export function checkPlace(root, files) {
     }));
 }
 
-export function checkMap(root, config) {
+export function checkMap(root, config, all) {
   const features = readMap(root);
   if (!features.length) return [{ where: mapFile, what: "There is no project map.", why: "It is the first thing Claude reads.", fix: "Write one. The set-up skill shows how." }];
-  const files = projectFiles(root);
+  const files = projectFiles(root, all);
   return [...checkPlace(root, files), ...checkNames(features), ...checkPlaces(features, files), ...checkCircles(features), ...checkUses(root, features, config)];
 }
 

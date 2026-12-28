@@ -1,17 +1,25 @@
-import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { approve, approveTests } from "../checks/approved.js";
 import { drawMap } from "../checks/map.js";
-import { bakeryHome, clearState, findRoot, fingerprint, isUnder, readConfig, readState, writeState } from "../checks/project.js";
+import { bakeryHome, clearState, findRoot, fingerprint, git, isUnder, readConfig, readState, writeState } from "../checks/project.js";
 import { checkOneFile, describeProblems, fullCheck } from "../checks/run.js";
+import { onlyNames, writesTo } from "./commands.js";
 import { readWords } from "./words.js";
 
 const moment = process.argv[2];
 const event = JSON.parse(readFileSync(0, "utf8"));
 if (moment === "start") letClaudeRunBakery();
+const approvedGroup = (words) => words.match(/^\s*approve (plan|tests|rules)\b/i)?.[1].toLowerCase();
+const requestsIn = ({ typed, passedOn }) => [...passedOn, ...typed.filter((words) => !approvedGroup(words))].join("\n\n");
 const root = findProject();
 const config = root && readConfig(root);
-if (!config || process.env.BAKERY_SETUP) process.exit(0);
+if (process.env.BAKERY_SETUP) process.exit(0);
+if (!config) {
+  if (moment === "message" && !findRoot(event.cwd)) keepForLater();
+  process.exit(0);
+}
 
 const requestFile = ".bakery/.state/request.md";
 const sameFailureLimit = 3;
@@ -26,15 +34,33 @@ function letClaudeRunBakery() {
   if (process.env.CLAUDE_ENV_FILE) appendFileSync(process.env.CLAUDE_ENV_FILE, `export PATH="$PATH":'${folder}'\n`);
 }
 
+// In the cloud, the first message can come before the project is downloaded. Its words wait here for the project.
+function earlyWords() {
+  return path.join(tmpdir(), `bakery-early-${String(event.session_id).replace(/[^\w-]/g, "")}.md`);
+}
+
+function keepForLater() {
+  const asked = requestsIn(readWords(event.prompt));
+  if (event.session_id && asked) appendFileSync(earlyWords(), `${asked}\n\n`, { mode: 0o600 });
+}
+
+function takeEarlyWords() {
+  if (!event.session_id || !existsSync(earlyWords())) return;
+  if (readState(root, "request.md") === null) keepRequest(readFileSync(earlyWords(), "utf8").trimEnd());
+  // Only what is not committed yet can be Claude's own change.
+  if (readState(root, "turn-start") === null) writeState(root, "turn-start", git(root, ["rev-parse", "HEAD^{tree}"]) ?? "");
+  rmSync(earlyWords());
+}
+
 // In the cloud, Claude can start in the folder that holds the project instead of inside it.
 function findProject() {
   const places = [event.cwd, process.env.CLAUDE_PROJECT_DIR].filter((place) => place && existsSync(place));
   const file = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
   const usesBakery = (place) => place && readConfig(place);
-  const around = [file && nearestFolder(path.resolve(event.cwd, file)), ...places].filter(Boolean).map((place) => findRoot(place));
-  const below = places.flatMap((place) => readdirSync(place, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => path.join(place, entry.name)));
-  const inAnotherProject = event.tool_name === "Bash" && findRoot(event.cwd);
-  return around.find(usesBakery) ?? (inAnotherProject ? null : below.find(usesBakery));
+  const around = [file && nearestFolder(path.resolve(event.cwd, file)), ...places].filter(Boolean).map((place) => findRoot(place)).find(usesBakery);
+  if (around) return around;
+  if (event.tool_name === "Bash" && findRoot(event.cwd)) return null;
+  return places.flatMap((place) => readdirSync(place, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => path.join(place, entry.name))).find(usesBakery);
 }
 
 function nearestFolder(file) {
@@ -55,15 +81,16 @@ function insideProject(file) {
 
 function whyNotRun(command) {
   const heldBack = config.heldBack?.folder;
-  if (/\bbakery['"]?\s+approve\b/.test(command)) return "Only the person can approve this. Show them what you want approved and ask.";
-  if (/\bbakery['"]?\s+setup\b/.test(command)) return "Only the person can run the setup, in their own terminal.";
-  if (command.includes("approved.json")) return "Only the bakery writes the record of what was approved.";
+  const runs = !onlyNames(command);
+  if (runs && /\bbakery['"]?\s+approve\b/.test(command)) return "Only the person can approve this. Show them what you want approved and ask.";
+  if (runs && /\bbakery['"]?\s+setup\b/.test(command)) return "Only the person can run the setup, in their own terminal.";
+  if (command.includes("approved.json") && (runs || writesTo(command, "approved.json"))) return "Only the bakery writes the record of what was approved.";
   if (heldBack && helper !== "auditor" && command.includes(heldBack)) return "Those tests are held back, so that the code cannot be shaped around them.";
-  return opensPullRequest(command) ? whyNoPullRequest() : null;
+  return runs && opensPullRequest(command) ? whyNoPullRequest() : null;
 }
 
 function opensPullRequest(command) {
-  if (/\bgh\s+pr\s+create\b/.test(command)) return true;
+  if (/\bgh\s+pr\s+(create|new)\b/.test(command)) return true;
   const sends = /\bgh\s+api\b/.test(command) && /\/pulls(\s|['"]|$)/.test(command) && /\s-(X\s*POST|f|F)|--(field|raw-field|input)|--method[\s=]+POST/.test(command);
   return sends && !onlyLooks(command);
 }
@@ -114,11 +141,11 @@ function timesFailed(results) {
   return { failing, times };
 }
 
-function whyNotDone() {
+async function whyNotDone() {
   const now = fingerprint(root);
   const mayStop = ["turn-start", "passed", "waiting"].some((name) => now === readState(root, name));
   if (mayStop || readState(root, "question")) return null;
-  const { ok, results } = fullCheck(root);
+  const { ok, results } = await fullCheck(root);
   if (ok) {
     writeState(root, "passed", now);
     clearState(root, "failing");
@@ -148,14 +175,17 @@ const moments = {
   },
 
   message() {
-    const { typed, passedOn } = readWords(event.prompt);
-    const approves = (words) => words.match(/^\s*approve (plan|tests|rules)\b/i)?.[1].toLowerCase();
+    const words = readWords(event.prompt);
+    const { typed, passedOn } = words;
     const before = fingerprint(root);
-    for (const group of typed.map(approves).filter(Boolean)) console.log(`The person approved the ${group}: ${approve(root, config, group)} file(s) recorded.`);
-    const now = fingerprint(root);
+    const groups = typed.map(approvedGroup).filter(Boolean);
+    for (const group of groups) {
+      console.log(config.broken ? `Nothing was approved, tell the person why: ${config.broken}` : `The person approved the ${group}: ${approve(root, config, group)} file(s) recorded.`);
+    }
+    const now = groups.length ? fingerprint(root) : before;
     if (before === readState(root, "turn-start")) writeState(root, "turn-start", now);
-    const asked = [...passedOn, ...typed.filter((words) => !approves(words))];
-    if (asked.length) keepRequest(asked.join("\n\n"));
+    const asked = requestsIn(words);
+    if (asked) keepRequest(asked);
     const fromPerson = typed.length + passedOn.length > 0;
     if (fromPerson) clearState(root, "failing", "question", "asked", "waiting");
     else if (now === readState(root, "asked")) writeState(root, "waiting", now);
@@ -164,8 +194,8 @@ const moments = {
     clearState(root, "turn-done");
   },
 
-  before() {
-    const reason = whyNot(event.tool_name, event.tool_input);
+  async before() {
+    const reason = await whyNot(event.tool_name, event.tool_input);
     if (reason) answer({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: withFullPath(reason) } });
   },
 
@@ -177,8 +207,8 @@ const moments = {
     if (problems.length) answer({ decision: "block", reason: `The bakery found a problem in what you just wrote.\n\n${describeProblems(problems)}` });
   },
 
-  finish() {
-    const reason = whyNotDone();
+  async finish() {
+    const reason = await whyNotDone();
     if (reason) return answer({ decision: "block", reason: withFullPath(reason) });
     const now = fingerprint(root);
     const passed = now === readState(root, "passed");
@@ -196,4 +226,5 @@ const moments = {
   },
 };
 
-moments[moment]();
+takeEarlyWords();
+await moments[moment]();

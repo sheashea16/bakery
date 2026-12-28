@@ -10,8 +10,13 @@
     "action.yml": "903f895a518d0d6b"
   },
   "tests": {
-    "tests/bakery.test.js": "918728f24f29e0ef",
+    "tests/bakery.test.js": "cc6c624b57b60944",
     "tests/imports.js": "17412b349e6bfe43",
-    "tests/setup.test.js": "727f128da0d0ae70"
+    "tests/setup.test.js": "8e7dc1700ec8aea9",
+    "tests/bakery-2.test.js": "cd445df6accf967a",
+    "tests/bakery-3.test.js": "3caed111fec4f42b",
+    "tests/bakery-4.test.js": "4a4731396538382a",
+    "tests/setup-2.test.js": "023f717dad3d7303",
+    "tests/setup-3.test.js": "ee386b0487b89acc"
   }
 }
