@@ -4,6 +4,7 @@ import { approve, approveTests } from "../checks/approved.js";
 import { drawMap } from "../checks/map.js";
 import { bakeryHome, clearState, findRoot, fingerprint, isUnder, readConfig, readState, writeState } from "../checks/project.js";
 import { checkOneFile, describeProblems, fullCheck } from "../checks/run.js";
+import { readWords } from "./words.js";
 
 const moment = process.argv[2];
 const event = JSON.parse(readFileSync(0, "utf8"));
@@ -52,8 +53,20 @@ function whyNotRun(command) {
   if (/\bbakery['"]?\s+setup\b/.test(command)) return "Only the person can run the setup, in their own terminal.";
   if (command.includes("approved.json")) return "Only the bakery writes the record of what was approved.";
   if (heldBack && helper !== "auditor" && command.includes(heldBack)) return "Those tests are held back, so that the code cannot be shaped around them.";
-  if (/\bgh\s+pr\s+create\b/.test(command) || (/\bgh\s+api\b/.test(command) && /\/pulls(\s|['"]|$)/.test(command) && /\s-(X\s*POST|f|F)|--(field|raw-field|input)|--method\s+POST/.test(command))) return whyNoPullRequest();
-  return null;
+  return opensPullRequest(command) ? whyNoPullRequest() : null;
+}
+
+function opensPullRequest(command) {
+  if (/\bgh\s+pr\s+create\b/.test(command)) return true;
+  const sends = /\bgh\s+api\b/.test(command) && /\/pulls(\s|['"]|$)/.test(command) && /\s-(X\s*POST|f|F)|--(field|raw-field|input)|--method[\s=]+POST/.test(command);
+  return sends && !onlyLooks(command);
+}
+
+function onlyLooks(command) {
+  const quoted = /'[^']*'|"[^"]*"/g;
+  if (/\\["'`]|<</.test(command) || command.match(quoted)?.some((text) => /\bgh\s+api\b|GET/.test(text))) return false;
+  const calls = command.replace(/\\\n/g, " ").replace(quoted, "quoted").split(/[;&|\n]+/).filter((call) => /\bgh\s+api\b/.test(call));
+  return calls.every((call) => /\s(-X\s*|--method[\s=]+)GET\b/.test(call) && !/POST/.test(call));
 }
 
 function whyNoPullRequest() {
@@ -95,6 +108,41 @@ function timesFailed(results) {
   return { failing, times };
 }
 
+function whyNotDone() {
+  const now = fingerprint(root);
+  const mayStop = ["turn-start", "passed", "waiting"].some((name) => now === readState(root, name));
+  if (mayStop || readState(root, "question")) return null;
+  const { ok, results } = fullCheck(root);
+  if (ok) {
+    writeState(root, "passed", now);
+    clearState(root, "failing");
+    return null;
+  }
+  const { failing, times } = timesFailed(results);
+  const problems = describeProblems(results.flatMap((result) => result.problems));
+  if (times < sameFailureLimit) return `Not finished yet. These have to pass first:\n\n${problems}\n\nIf you need the person, run: bakery ask "<your question>"`;
+  writeState(root, "question", `the same thing failed ${times} times: ${failing}`);
+  clearState(root, "failing");
+  return `The same thing has now failed ${times} times. Stop fixing it. Tell the person what fails, what you tried and what you need from them, then end your turn.\n\n${problems}`;
+}
+
+// In a project thread the reply itself ends the turn, so "finish" comes too late to keep Claude working.
+function whyNotReply(tool, { text, update_type: type, last_message: last }) {
+  if (tool.endsWith("post_message") && type === "needs_you") {
+    const now = fingerprint(root);
+    if (last && now !== readState(root, "turn-start") && now !== readState(root, "passed")) writeState(root, "question", text ?? "");
+    return null;
+  }
+  return tool.endsWith("no_reply_needed") || last || ["result", "ready"].includes(type) ? whyNotDone() : null;
+}
+
+function whyNot(tool, input) {
+  if (tool === "Bash") return whyNotRun(input.command);
+  if (tool.endsWith("create_pull_request")) return whyNoPullRequest();
+  if (/__(post_message|no_reply_needed)$/.test(tool)) return whyNotReply(tool, input);
+  return whyNotTouch(tool, insideProject(input.file_path ?? input.notebook_path ?? input.path ?? "."));
+}
+
 const moments = {
   start() {
     const map = drawMap(root).split("\n");
@@ -103,17 +151,24 @@ const moments = {
   },
 
   message() {
-    const approved = event.prompt.match(/^\s*approve (plan|tests|rules)\b/i)?.[1].toLowerCase();
-    if (approved) console.log(`The person approved the ${approved}: ${approve(root, config, approved)} file(s) recorded.`);
-    else keepRequest(event.prompt);
-    clearState(root, "failing");
-    writeState(root, "turn-start", fingerprint(root));
+    const { typed, passedOn } = readWords(event.prompt);
+    const approves = (words) => words.match(/^\s*approve (plan|tests|rules)\b/i)?.[1].toLowerCase();
+    const before = fingerprint(root);
+    for (const group of typed.map(approves).filter(Boolean)) console.log(`The person approved the ${group}: ${approve(root, config, group)} file(s) recorded.`);
+    const now = fingerprint(root);
+    if (before === readState(root, "turn-start")) writeState(root, "turn-start", now);
+    const asked = [...passedOn, ...typed.filter((words) => !approves(words))];
+    if (asked.length) keepRequest(asked.join("\n\n"));
+    const fromPerson = typed.length + passedOn.length > 0;
+    if (fromPerson) clearState(root, "failing", "question", "asked", "waiting");
+    else if (now === readState(root, "asked")) writeState(root, "waiting", now);
+    // Unfinished work, or a change made without the person, is never a new starting point.
+    if (readState(root, "turn-start") === null || (fromPerson && readState(root, "turn-done") !== null)) writeState(root, "turn-start", now);
+    clearState(root, "turn-done");
   },
 
   before() {
-    const { tool_name: tool, tool_input: input } = event;
-    const target = () => insideProject(input.file_path ?? input.notebook_path ?? input.path ?? ".");
-    const reason = tool === "Bash" ? whyNotRun(input.command) : tool.endsWith("create_pull_request") ? whyNoPullRequest() : whyNotTouch(tool, target());
+    const reason = whyNot(event.tool_name, event.tool_input);
     if (reason) answer({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
   },
 
@@ -126,31 +181,21 @@ const moments = {
   },
 
   finish() {
+    const reason = whyNotDone();
+    if (reason) return answer({ decision: "block", reason });
     const now = fingerprint(root);
-    if (now === readState(root, "passed")) writeState(root, "request-done", "");
-    if (now === readState(root, "turn-start") || now === readState(root, "passed")) return;
-    const question = readState(root, "question");
-    if (question) {
-      clearState(root, "question");
-      answer({ systemMessage: `Not finished. Claude is asking: ${question}` });
-      return;
-    }
-    const { ok, results } = fullCheck(root);
-    if (ok) {
-      writeState(root, "passed", now);
+    const passed = now === readState(root, "passed");
+    if (passed) {
       writeState(root, "request-done", "");
-      clearState(root, "failing");
-      return;
+      writeState(root, "turn-start", now);
     }
-    const { failing, times } = timesFailed(results);
-    const problems = describeProblems(results.flatMap((result) => result.problems));
-    if (times >= sameFailureLimit) {
-      writeState(root, "question", `the same thing failed ${times} times: ${failing}`);
-      clearState(root, "failing");
-      answer({ decision: "block", reason: `The same thing has now failed ${times} times. Stop fixing it. Tell the person what fails, what you tried and what you need from them, then end your turn.\n\n${problems}` });
-      return;
+    const question = readState(root, "question");
+    clearState(root, "question");
+    if (passed || now === readState(root, "turn-start")) writeState(root, "turn-done", "");
+    else if (question) {
+      writeState(root, "asked", now);
+      answer({ systemMessage: `Not finished. Claude is asking: ${question}` });
     }
-    answer({ decision: "block", reason: `Not finished yet. These have to pass first:\n\n${problems}\n\nIf you need the person, run: bakery ask "<your question>"` });
   },
 };
 
