@@ -1,0 +1,11 @@
+{
+  "base": "main",
+  "checks": {
+    "tests": "npm test",
+    "code can be read": { "run": "for file in checks/*.js hooks/*.js; do node --check $file || exit 1; done", "one": "node --check {}", "kinds": [".js"] },
+    "no long dashes": { "run": "! git grep -nI $(printf '\\342\\200\\224') -- ':!.bakery/examples'", "one": "! grep -n $(printf '\\342\\200\\224') {}", "kinds": [".md", ".js", ".yml"] }
+  },
+  "imports": "node tests/imports.js",
+  "locked": ["package.json#scripts", ".github/workflows/bakery-check.yml", "action.yml"],
+  "tests": ["tests"]
+}

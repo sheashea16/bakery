@@ -2,18 +2,17 @@
 
 A compiler for your taste.
 
-A compiler refuses code that breaks the rules of a language. Bakery is a Claude Code plugin meant to do the same for the way you like software built: if a change breaks one of your practices, it does not go in.
+A compiler refuses code that breaks the rules of a language. Bakery is a Claude Code plugin that does the same for the way you like software built: if a change breaks one of your practices, it does not go in. It works in any project, in any language.
 
-**Status: an empty shell.** It installs, and it does nothing yet. What the first version does is still being planned.
+```mermaid
+graph LR
+  Ask[You ask] --> Tests --> Write --> Check --> Use[Use it] --> Audit --> PR[Pull request]
+  Check -- fails --> Write
+  Use -- does not work --> Write
+  Audit -- shows a bug --> Write
+```
 
-## Ideas behind it
-
-- **Make the right thing the default.** Types, lint rules and tests hold the line, not reminders.
-- **The codebase is the prompt.** Agents copy what is already there, so keep it worth copying.
-- **Structure is context.** Clear folders and dependencies that flow one way help people and agents.
-- **Repeated problems become checks.** An error message that says how to fix the cause beats advice in a document.
-- **Show that it works.** Run the code, use the app, keep the proof.
-- **Do the simple thing that works.**
+Claude goes around until everything passes, then opens the pull request. When the same thing fails three times, it stops and asks you.
 
 ## Install
 
@@ -24,13 +23,55 @@ In Claude Code:
 /plugin install bakery@bakery
 ```
 
-## Where things will go
+Then ask Claude to "set up the bakery" once in your project, and to "bake" something. It needs Node 20 or newer, and nothing else.
 
-| Folder | What it is for |
+You say yes by typing `approve rules`, `approve tests` or `approve plan`. Claude is not allowed to do that for you.
+
+**To have ChatGPT check Claude's work**, install [Codex](https://developers.openai.com/codex/cli), run `codex login`, and tell Claude to use it for the audit. Without it, a separate Claude does the audit.
+
+## What stops a change
+
+These pass or fail, and no AI decides. They run while Claude works, and again on GitHub.
+
+| Check | What it refuses |
 | --- | --- |
-| `.claude-plugin/` | What Claude Code needs to install this |
-| `skills/` | How to do something well, for the parts that take judgment |
-| `checks/` | What can refuse a change |
-| `hooks/` | When the checks run |
+| The map matches the project | A file nobody has a place for, or a part using one it should not |
+| Your checks | Anything your project already runs, plus the rules Claude wrote with you |
+| Tests and rules are the approved ones | A test or rule that changed without your yes |
+| Held-back tests | Code that only works for the tests Claude can see |
 
-Only the first one exists today. Anything specific to a project lives in that project, not here.
+The one who writes the code does not write the tests. A separate helper writes them from what you typed, word for word, and never sees the code.
+
+## The project map
+
+`.bakery/map.md` is a tree of what your project does and where each part lives. Claude reads it first. The checks compare it with the real code, so it cannot go out of date.
+
+```
+- booking: books a visit
+    in: src/booking
+    uses: calendar
+    - reminders: texts people the day before
+        in: src/booking/reminders
+- calendar: knows which times are free
+    in: src/calendar
+```
+
+## Skills
+
+All of these are plain text. Change them to fit you, or tell Claude what you want different.
+
+| Skill | What it does |
+| --- | --- |
+| `set-up` | Learns your project, draws the map and writes the checks in your language |
+| `bake` | The loop above |
+| `verify` | Uses the app, then proves the change with random inputs, broken code, TLA+ or Lean |
+| `pull-request` | What a pull request looks like |
+| `trigger` | Starts work by itself: at a time, or when something happens |
+| `recipe` | Uses a [recipe](recipes/), or saves one |
+| `learn` | Turns something you did not like into a check |
+
+## What it cannot do
+
+- It stops shortcuts, not someone determined to get around it. A shell command written to dodge the checks could.
+- On GitHub, approvals are a file in the change. Always look when a pull request says a rule or test changed.
+- It has not been tried with a real Codex account yet, only a stand-in.
