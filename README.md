@@ -7,7 +7,7 @@
 
 A compiler for your taste.
 
-I made this because I want to trust my coding agents enough that all I have to do is review pull requests. It's a plugin for Claude Code, and it works like a compiler. If a change doesn't follow the way I like things built, it doesn't go in, and Claude has to go back and fix it. It works in any project, and you set it up with your own rules.
+I want to trust my coding agents enough that all I have to do is review pull requests. I made the bakery so they do the right thing by default.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/loop-dark.svg">
