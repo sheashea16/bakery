@@ -1,7 +1,0 @@
-name: Bakery check
-description: Runs every check a project set up with the bakery
-runs:
-  using: composite
-  steps:
-    - shell: bash
-      run: node "$GITHUB_ACTION_PATH/oven/bakery" check --pr

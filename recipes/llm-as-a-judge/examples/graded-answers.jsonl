@@ -1,3 +1,0 @@
-{"question": "Can I return shoes I wore outside?", "source": "Returns are free for 30 days if the item is unworn.", "answer": "No, only unworn shoes can be returned.", "grade": "pass", "why": "It says what the source says."}
-{"question": "Can I return shoes I wore outside?", "source": "Returns are free for 30 days if the item is unworn.", "answer": "Yes, within 30 days.", "grade": "fail", "why": "It leaves out that they must be unworn."}
-{"question": "Do you ship to Canada?", "source": "We ship to the United States.", "answer": "I only see shipping to the United States, so I am not sure about Canada.", "grade": "pass", "why": "It admits what it does not know."}

@@ -9,7 +9,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      # Install what this project's own checks need here.
-      - uses: sheashea16/bakery@main
+      # Asks Claude Code whether it can read this plugin.
+      - run: npx --yes @anthropic-ai/claude-code@2.1.358 plugin validate .
