@@ -14,8 +14,6 @@ A compiler refuses code that breaks the rules of a language. Bakery is a Claude 
   <img src="docs/loop-light.svg" alt="You ask, tests, write, check, pull request. If anything fails, Claude goes back to write." width="760">
 </picture>
 
-Claude goes around until everything passes, then opens the pull request. When the same thing fails three times, it stops and asks you.
-
 ## Install
 
 You need [Claude Code](https://claude.com/claude-code) and Node 20 or newer.
