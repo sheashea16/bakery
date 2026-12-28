@@ -7,7 +7,6 @@
 
 A compiler for your taste.
 
-A compiler refuses code that breaks the rules of a language. Bakery is a Claude Code plugin that does the same for the way you like software built: if a change breaks one of your practices, it does not go in. It works in any project, in any language.
 
 ```mermaid
 graph LR
