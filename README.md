@@ -6,7 +6,7 @@ A compiler refuses code that breaks the rules of a language. Bakery is a Claude 
 
 ```mermaid
 graph LR
-  Plan --> Tests --> Write --> Check --> Use[Use it] --> Audit --> PR[Pull request]
+  Ask[You ask] --> Tests --> Write --> Check --> Use[Use it] --> Audit --> PR[Pull request]
   Check -- fails --> Write
   Audit -- shows a bug --> Write
   PR -. something you did not like becomes a rule .-> Check
@@ -23,11 +23,11 @@ Claude cannot finish while one of these fails. They are pass or fail, and no AI 
 | Files are where they belong | A file in the main folder, or in a folder you did not list |
 | Folders only use what they may | An import your folder list does not allow, or two files that need each other |
 | No shortcuts | Tests that are switched off or can never fail, silenced checkers, swallowed errors, code that acts differently under test |
-| Plan, tests and rules are the approved ones | A test, rule or plan that changed without a yes from you |
+| Plan, tests and rules are the approved ones | A test or rule (or a plan, if you made one) that changed without a yes from you |
 | Your project's own checks | Whatever your project already runs: types, lint, tests |
 | Held-back tests | Code that only works for the tests Claude can see |
 
-The code writer does not write the tests. A separate helper, or another company's model, writes them from the plan and never sees the code.
+The code writer does not write the tests. A separate helper, or another company's model, writes them from what you typed, word for word, and never sees the code.
 
 ## Install
 
@@ -38,7 +38,7 @@ In Claude Code:
 /plugin install bakery@bakery
 ```
 
-Then, in any project, ask Claude to "bake" something. The first time, it looks at your project and suggests settings.
+Then, in any project, ask Claude to "bake" something. It starts right away. If you want to agree on a plan first, say so. The first time, it looks at your project and suggests settings.
 
 You say yes by typing `approve plan`, `approve tests` or `approve rules`. Claude cannot do that for you.
 

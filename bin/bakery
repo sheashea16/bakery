@@ -65,8 +65,10 @@ const commands = {
     const run = config.outside[job];
     if (!run) stop(`No outside model is set for ${job} in .bakery/bakery.json. Use the bakery's own ${job === "tests" ? "test-writer" : "auditor"} agent instead.`);
     const room = mkdtempSync(path.join(tmpdir(), "bakery-"));
-    const planOnly = [".bakery/plans", ...config.mainFolderFiles, ...config.tests].filter((file) => existsSync(path.join(root, file)));
-    if (job === "tests") for (const file of planOnly) cpSync(path.join(root, file), path.join(room, file), { recursive: true });
+    const request = ".bakery/.state/request.md";
+    if (job === "tests" && ![request, ".bakery/plans"].some((file) => filesUnder(root, file).length)) stop("There is no request or plan to write tests from.");
+    const notTheCode = [request, ".bakery/bakery.json", ".bakery/plans", ...config.mainFolderFiles, ...config.tests].filter((file) => existsSync(path.join(root, file)));
+    if (job === "tests") for (const file of notTheCode) cpSync(path.join(root, file), path.join(room, file), { recursive: true });
     else cpSync(root, room, { recursive: true, filter: (file) => !file.includes("node_modules") });
     const instructions = readFileSync(path.join(bakeryHome, "agents", job === "tests" ? "test-writer.md" : "auditor.md"), "utf8");
     const input = `${instructions.replace(/^---[\s\S]*?---\n/, "")}\nTest folders: ${config.tests.join(", ")}\nHeld-back folder: ${config.heldBack?.folder ?? "none"}\n`;

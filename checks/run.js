@@ -55,7 +55,7 @@ function runHeldBack(root, heldBack) {
     where: heldBack.folder,
     what: "A test you cannot see failed.",
     why: "These catch code that only works for the examples in the visible tests.",
-    fix: "Read the plan again and make the code do what it says for every input.",
+    fix: "Read the request again and make the code do what it says for every input.",
     output: names.join("\n") || "No test names could be read from the output.",
   };
   return { name: "Held-back tests", problems: ok ? [] : [problem] };

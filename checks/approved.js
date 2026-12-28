@@ -49,7 +49,7 @@ export function approveTests(root, files) {
 }
 
 const reasons = {
-  plan: ["The plan is what everything else is measured against.", 'Show the plan to the person. They approve it by typing "approve plan".'],
+  plan: ["Once there is a plan, everything else is measured against it.", 'Show the plan to the person. They approve it by typing "approve plan".'],
   tests: ["The code writer does not get to change the tests it has to pass.", 'Put the test back. If the test is wrong, say so with "bakery ask" and let the person or the test writer decide.'],
   rules: ["Loosening a rule is not a way to pass it.", 'Show the person what changed and why. They approve it by typing "approve rules".'],
 };

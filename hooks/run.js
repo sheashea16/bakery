@@ -33,9 +33,10 @@ function whyNot() {
   const writing = ["Edit", "Write", "NotebookEdit"].includes(tool);
   const isTest = config.tests.some((folder) => isUnder(target, folder));
   if (writing && target === ".bakery/approved.json") return "Only the bakery writes the record of what was approved.";
+  if (writing && target === requestFile) return "This is what the person asked for, in their own words. Nobody else writes it.";
   if (helper === "test-writer") {
-    const mayRead = isTest || isUnder(target, ".bakery/plans") || config.mainFolderFiles.includes(target);
-    if (writing ? !isTest : !mayRead) return `The test writer works from the plan alone. It may read .bakery/plans and the settings files in the main folder, and write in ${config.tests.join(", ")}.`;
+    const mayRead = isTest || [requestFile, ".bakery/bakery.json"].includes(target) || isUnder(target, ".bakery/plans") || config.mainFolderFiles.includes(target);
+    if (writing ? !isTest : !mayRead) return `The test writer works from the request, and the plan if there is one. It may read those, the project settings and the tests, and write in ${config.tests.join(", ")}.`;
     return null;
   }
   if (helper === "auditor") return writing && !isTest ? "The auditor may only add tests that show a problem." : null;
@@ -45,10 +46,20 @@ function whyNot() {
   return null;
 }
 
+const requestFile = ".bakery/.state/request.md";
+
+function keepRequest(words) {
+  const isNew = /^\s*\/?(bakery:)?bake\b/i.test(words) || existsSync(state("request-done")) || !existsSync(state("request.md"));
+  const earlier = isNew ? "" : `${readFileSync(state("request.md"), "utf8")}\n`;
+  writeFileSync(state("request.md"), `${earlier}${words}\n`);
+  rmSync(state("request-done"), { force: true });
+}
+
 const moments = {
   message() {
     const approved = event.prompt.match(/^\s*approve (plan|tests|rules)\b/i)?.[1].toLowerCase();
     if (approved) console.log(`The person approved the ${approved}: ${approve(root, config, approved)} file(s) recorded.`);
+    else keepRequest(event.prompt);
     writeFileSync(state("turn-start"), fingerprint(root));
   },
 
@@ -71,6 +82,7 @@ const moments = {
   finish() {
     const now = fingerprint(root);
     const saved = (name) => (existsSync(state(name)) ? readFileSync(state(name), "utf8") : null);
+    if (now === saved("passed")) writeFileSync(state("request-done"), "");
     if (now === saved("turn-start") || now === saved("passed")) return;
     const question = saved("question");
     if (question) {
@@ -79,8 +91,10 @@ const moments = {
       return;
     }
     const report = fullCheck(root);
-    if (report.ok) writeFileSync(state("passed"), now);
-    else
+    if (report.ok) {
+      writeFileSync(state("passed"), now);
+      writeFileSync(state("request-done"), "");
+    } else
       answer({
         decision: "block",
         reason: `Not finished yet. These have to pass first:\n\n${describeProblems(report.results.flatMap((result) => result.problems))}\n\nIf you need the person, run: bakery ask "<your question>"`,

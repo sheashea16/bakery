@@ -162,6 +162,31 @@ test("the test writer sees the plan and not the code", () => {
   assert.equal(use("Write", { file_path: path.join(root, "tests/new.test.js") }, who), "");
 });
 
+const request = () => readFileSync(path.join(root, ".bakery/.state/request.md"), "utf8");
+
+test("works without a plan, from the person's own words", () => {
+  rmSync(path.join(root, ".bakery/plans"), { recursive: true });
+  bakery("approve", "plan");
+  hook("message", { prompt: "bake something that adds two numbers" });
+  hook("message", { prompt: "negative ones too" });
+  hook("message", { prompt: "approve rules" });
+  assert.equal(request(), "bake something that adds two numbers\n\nnegative ones too\n");
+  const file = path.join(root, ".bakery/.state/request.md");
+  assert.equal(use("Read", { file_path: file }, "bakery:test-writer"), "");
+  assert.match(use("Write", { file_path: file }), /deny/);
+  assert.ok(bakery("check").passed);
+});
+
+test("a finished request does not leak into the next one", () => {
+  hook("message", { prompt: "bake the first thing" });
+  put("src/rules/add.js", "export const add = (a, b) => b + a;\n");
+  assert.equal(hook("finish", {}), "");
+  hook("message", { prompt: "now another thing" });
+  assert.equal(request(), "now another thing\n");
+  hook("message", { prompt: "/bakery:bake a third" });
+  assert.equal(request(), "/bakery:bake a third\n");
+});
+
 test("a test from the test writer counts as approved, one from Claude does not", () => {
   put("tests/new.test.js", 'import { test } from "node:test";\nimport "../src/rules/add.js";\ntest("loads", () => {});\n');
   const event = { tool_name: "Write", tool_input: { file_path: path.join(root, "tests/new.test.js") } };
@@ -213,7 +238,8 @@ test("the person approves by saying so", () => {
 });
 
 test("an outside model writes tests without seeing the code", () => {
-  const stand_in = 'test ! -e src && cat > /dev/null && mkdir -p tests && printf \'import { test } from "node:test";\\ntest("outside", () => {});\\n\' > tests/outside.test.js';
+  hook("message", { prompt: "bake it" });
+  const stand_in = 'test ! -e src && grep -q "bake it" .bakery/.state/request.md && cat > /dev/null && mkdir -p tests && printf \'import { test } from "node:test";\\ntest("outside", () => {});\\n\' > tests/outside.test.js';
   put(".bakery/bakery.json", JSON.stringify({ ...settings, outside: { tests: stand_in } }));
   bakery("approve", "rules");
   const { passed, text } = bakery("outside", "tests");
