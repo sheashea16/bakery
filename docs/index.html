@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Bakery</title>
+<meta name="description" content="How the bakery turns a request into pull requests that are ready to review.">
+<link rel="icon" href="logo.png">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#ffe3b0, #2a1410);
+    --ink: light-dark(#2a1410, #ffe3b0);
+    --card: light-dark(#fffaf0, #45241c);
+    --red: light-dark(#b53724, #ffb648);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 18px/1.5 system-ui, sans-serif;
+  }
+  section {
+    display: grid;
+    align-content: center;
+    min-height: 100vh;
+    max-width: 1160px;
+    margin: auto;
+    padding: 48px 24px;
+  }
+  h2 {
+    margin: 0 0 56px;
+    font-size: clamp(36px, 6vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+  h3 { margin: 0 0 4px; font-size: 24px; line-height: 1.2; }
+  p { margin: 0; }
+  h2, p { text-wrap: balance; }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(270px, auto) auto;
+    gap: 24px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+  }
+  ol > li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .picture { display: grid; place-items: center; }
+  .picture img { width: 240px; height: auto; }
+  .request, .pull-request { background: var(--card); border-radius: 18px; }
+  .request {
+    padding: 22px 26px;
+    border-bottom-left-radius: 0;
+    font-size: 22px;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .pull-request { width: 100%; padding: 22px 24px; text-align: left; }
+  .pull-request strong { font-size: 20px; }
+  .pull-request ul { margin: 12px 0 0; padding: 0; list-style: none; }
+  .pull-request li { padding: 5px 0 5px 30px; position: relative; }
+  .pull-request li::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 9px;
+    width: 8px;
+    height: 14px;
+    border: solid var(--red);
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+  }
+  @media (max-width: 940px) {
+    h2 { margin-bottom: 40px; }
+    ol { grid-template-columns: minmax(0, 380px); grid-template-rows: none; justify-content: center; gap: 56px; }
+    ol > li { grid-row: auto; grid-template-rows: auto auto; gap: 24px; }
+    .picture img { width: 180px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section aria-labelledby="how">
+    <h2 id="how">How the bakery works</h2>
+    <ol>
+      <li>
+        <div class="picture"><p class="request">Add search to my recipes page</p></div>
+        <div>
+          <h3>You ask</h3>
+          <p>Tell Claude Code what you want built or changed.</p>
+        </div>
+      </li>
+      <li>
+        <div class="picture"><img src="logo.png" alt="" width="240" height="240"></div>
+        <div>
+          <h3>Claude bakes</h3>
+          <p>It builds it, tests it and tries it in the real app. If it gets stuck, it says why.</p>
+        </div>
+      </li>
+      <li>
+        <div class="picture">
+          <div class="pull-request">
+            <strong>Add recipe search</strong>
+            <ul>
+              <li>Does one thing</li>
+              <li>Has a test for the change</li>
+              <li>All tests and lint pass</li>
+              <li>Shows it working in the app</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <h3>You review</h3>
+          <p>You get pull requests that are ready to review. You decide what goes in.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
