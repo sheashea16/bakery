@@ -352,6 +352,22 @@ test("an outside model writes tests without seeing the code", () => {
   assert.ok(bakery("check").passed);
 });
 
+test("outside: shows only the answer, with this project's own paths, and cleans up its copy", () => {
+  const says = `cat > /dev/null; echo "# $PWD" > tests/where.sh; echo "long log" >&2; echo "look at $PWD/tests/where.sh"`;
+  change({ outside: { audit: says } });
+  const { passed, text } = bakery("outside", "audit");
+  assert.ok(passed, text);
+  assert.match(text, /^look at tests\/where\.sh$/m);
+  assert.doesNotMatch(text, /long log/);
+  const copy = readFileSync(path.join(root, "tests/where.sh"), "utf8").slice(2).trim();
+  assert.equal(existsSync(copy), false);
+  change({ outside: { audit: "cat > /dev/null; echo $PWD; echo not signed in >&2; false" } });
+  const failed = bakery("outside", "audit");
+  assert.equal(failed.passed, false);
+  assert.match(failed.text, /not signed in[\s\S]*did not finish/);
+  assert.equal(existsSync(failed.text.split("\n")[0]), false);
+});
+
 test("facts: lists what a pull request may not leave out", () => {
   assert.match(bakery("facts").text, /has not passed/);
   put("parts/add/add.sh", "add() { echo $(($1 + $2)); } # skip-rule: this line\n");

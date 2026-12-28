@@ -43,7 +43,7 @@ A tree of the parts of the project. Claude reads it before anything else, so kee
   "heldBack": { "folder": "tests/held-back", "run": "<command>", "show": "^FAIL" },
   "locked": ["<file>", "<file.json>#<key>"],
   "skipMarks": ["<text>"],
-  "outside": { "audit": "codex exec - --sandbox workspace-write --skip-git-repo-check" }
+  "outside": { "audit": "codex exec - --ignore-user-config --sandbox workspace-write --skip-git-repo-check" }
 }
 ```
 
@@ -52,7 +52,7 @@ A tree of the parts of the project. Claude reads it before anything else, so kee
 - `heldBack`: tests the code writer cannot read. `show` picks the lines with the names of failed ones. The normal test command must leave this folder out.
 - `locked`: files, folders or one part of a JSON file that could switch a check off, such as the linter's own settings.
 - `skipMarks`: the comments that make this project's tools skip a rule. Each one is listed in the pull request.
-- `outside.audit`: needs the Codex command line tool, signed in with a ChatGPT account (`codex login`). Leave it out if they do not have it.
+- `outside.audit`: needs the Codex command line tool, signed in with a ChatGPT account (`codex login`). `--ignore-user-config` keeps the person's other Codex tools, like screen control, out of the audit. It also ignores the model they picked, so add `-m <model>` if they want a certain one. Leave `outside` out if they do not have it.
 
 ## 3. The checks
 

@@ -10,7 +10,7 @@
     "action.yml": "c046b5d9a41563a8"
   },
   "tests": {
-    "tests/bakery.test.js": "88af860e98efbfd0",
+    "tests/bakery.test.js": "146ac04409742d11",
     "tests/imports.js": "88b937108181d6a5"
   }
 }

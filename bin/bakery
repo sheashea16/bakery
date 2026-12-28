@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cpSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { approve, approveTests, groups } from "../checks/approved.js";
@@ -64,13 +64,17 @@ const commands = {
     const room = copyFor(job, config);
     const instructions = readFileSync(path.join(bakeryHome, "agents", `${helper}.md`), "utf8").replace(/^---[\s\S]*?---\n/, "");
     const input = `${instructions}\nTest folders: ${config.tests.join(", ")}\nHeld-back folder: ${config.heldBack?.folder ?? "none"}\nMain branch: ${config.base}\n`;
-    const { ok, output } = runShell(room, run, { input });
-    console.log(output);
-    if (!ok) stop("The outside model did not finish. Nothing was copied back.");
+    const { ok, answer, output } = runShell(room, run, { input });
+    console.log((ok ? answer : output).replaceAll(`${realpathSync(room)}/`, "").replaceAll(`${room}/`, ""));
+    if (!ok) {
+      rmSync(room, { recursive: true });
+      stop("The outside model did not finish. Nothing was copied back.");
+    }
 
     const before = (file) => existsSync(path.join(root, file)) && hashFile(path.join(root, file));
     const written = config.tests.flatMap((folder) => filesUnder(room, folder)).filter((file) => before(file) !== hashFile(path.join(room, file)));
     for (const file of written) cpSync(path.join(room, file), path.join(root, file));
+    rmSync(room, { recursive: true });
     if (written.length) approveTests(root, written);
     console.log(`Tests it added or changed: ${written.join(", ") || "none"}`);
     if (job === "tests") return;
