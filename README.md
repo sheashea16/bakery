@@ -7,7 +7,7 @@
 
 A compiler for your taste.
 
-I want to trust my coding agents enough that all I have to do is review pull requests. I made the bakery so they do the right thing by default.
+Trust your agents to write code the way you like it. Bakery is a Claude Code plugin that checks every change against your rules, and Claude keeps fixing it until it passes. Then you just review the pull request.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/loop-dark.svg">
