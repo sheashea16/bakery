@@ -1,8 +1,0 @@
-id: knows-its-tested
-valid:
-  - if (mode === "practice") start();
-  - if (process.env.NODE_ENV === "production") start();
-invalid:
-  - if (process.env.NODE_ENV === "test") return 3;
-  - if (process.env.VITEST) return 3;
-  - if (import.meta.env.MODE === "test") return 3;

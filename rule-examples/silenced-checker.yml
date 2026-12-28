@@ -1,7 +1,0 @@
-id: silenced-checker
-valid:
-  - "// ignore the last row"
-invalid:
-  - "// @ts-ignore"
-  - "/* eslint-disable no-console */"
-  - "// eslint-disable-next-line"

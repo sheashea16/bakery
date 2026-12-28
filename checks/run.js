@@ -1,44 +1,50 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { checkApproved } from "./approved.js";
-import { checkFolders } from "./folders.js";
-import { checkImports } from "./imports.js";
-import { changedFiles, readConfig, runShell } from "./project.js";
-import { checkRules, notRead } from "./rules.js";
+import { checkMap, checkPlace, ownerOf, readMap } from "./map.js";
+import { changedFiles, filesUnder, readConfig, runShell } from "./project.js";
 
 const tail = (text, count) => text.trimEnd().split("\n").slice(-count).join("\n");
+const details = (check) => (typeof check === "string" ? { run: check } : check);
+const quote = (file) => `'${file.replaceAll("'", "'\\''")}'`;
 
-export function quickCheck(root, files) {
-  const config = readConfig(root);
-  return [...checkFolders(files, config), ...checkRules(root, files)];
+export function checkOneFile(root, file) {
+  const { checks } = readConfig(root);
+  const own = Object.entries(checks).flatMap(([name, check]) => {
+    const { one, kinds = [] } = details(check);
+    if (!one || !kinds.includes(path.extname(file))) return [];
+    return runCommand(root, name, one.replaceAll("{}", quote(file))).problems;
+  });
+  return [...checkPlace(root, [file]), ...own];
 }
 
-export function fullCheck(root) {
+export function fullCheck(root, { forPr = false } = {}) {
   const config = readConfig(root);
-  const files = changedFiles(root, config.base);
-  const found = checkRules(root, files);
   const results = [
-    { name: "Files are where they belong", problems: checkFolders(files, config) },
-    { name: "Folders only use what they may", problems: checkImports(root, files, config) },
-    { name: "No shortcuts", problems: found.filter((hit) => !hit.warning) },
-    { name: "Plan, tests and rules are the approved ones", problems: checkApproved(root, config) },
+    { name: "The map matches the project", problems: checkMap(root, config) },
+    { name: "Nobody changed the tests, rules or plan", problems: checkApproved(root, config) },
   ];
-  if (results.every((result) => !result.problems.length)) {
-    for (const [name, command] of Object.entries(config.commands)) results.push(runCommand(root, name, command, config.heldBack?.folder));
+  const skipped = [];
+  if (passes(results)) {
+    const features = readMap(root);
+    const touched = new Set(changedFiles(root, config.base).map((file) => ownerOf(features, file)?.name));
+    for (const [name, check] of Object.entries(config.checks)) {
+      const { run, when, touching } = details(check);
+      if (when === "pr" && !forPr) skipped.push(`${name}: runs before a pull request`);
+      else if (touching && !touching.some((feature) => touched.has(feature))) skipped.push(`${name}: this change does not touch ${touching.join(" or ")}`);
+      else results.push(runCommand(root, name, run, config.heldBack?.folder));
+    }
     if (config.heldBack) results.push(runHeldBack(root, config.heldBack));
   }
-  return {
-    ok: results.every((result) => !result.problems.length),
-    results,
-    warnings: found.filter((hit) => hit.warning),
-    files,
-    notRead: notRead(files),
-  };
+  return { ok: passes(results), results, skipped };
 }
+
+const passes = (results) => results.every(({ problems }) => !problems.length);
 
 function runCommand(root, name, command, heldBackFolder) {
   const { ok, output } = runShell(root, command);
-  if (heldBackFolder && output.includes(heldBackFolder)) return { name: `Project check: ${name}`, problems: [showsHeldBack(command, heldBackFolder)] };
-  const problem = { where: command, what: "This failed.", why: "", fix: "Fix the cause, not the message.", output: tail(output, 60) };
-  return { name: `Project check: ${name}`, problems: ok ? [] : [problem] };
+  if (heldBackFolder && output.includes(heldBackFolder)) return { name, problems: [showsHeldBack(command, heldBackFolder)] };
+  return { name, problems: ok ? [] : [{ where: command, what: `"${name}" failed.`, why: "", fix: "Fix the cause, not the message.", output: tail(output, 60) }] };
 }
 
 const showsHeldBack = (command, folder) => ({
@@ -48,23 +54,47 @@ const showsHeldBack = (command, folder) => ({
   fix: `Make the command leave out ${folder}. The bakery runs those tests by itself.`,
 });
 
-function runHeldBack(root, heldBack) {
-  const { ok, output } = runShell(root, heldBack.run, { env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" } });
-  const names = [...new Set(output.split("\n").filter((line) => /^\s*(FAIL|FAILED|×|✗|✕|✘)\s/.test(line)).map((line) => line.trim()))];
+function runHeldBack(root, { folder, run, show }) {
+  const { ok, output } = runShell(root, run);
+  const names = show ? [...new Set(output.split("\n").filter((line) => new RegExp(show).test(line)))] : [];
   const problem = {
-    where: heldBack.folder,
+    where: folder,
     what: "A test you cannot see failed.",
     why: "These catch code that only works for the examples in the visible tests.",
     fix: "Read the request again and make the code do what it says for every input.",
-    output: names.join("\n") || "No test names could be read from the output.",
+    output: names.join("\n"),
   };
-  return { name: "Held-back tests", problems: ok ? [] : [problem] };
+  return { name: "Hidden tests", problems: ok ? [] : [problem] };
+}
+
+export function tryChecks(root) {
+  const { checks } = readConfig(root);
+  return Object.entries(checks).map(([name, check]) => {
+    const { one } = details(check);
+    const examples = filesUnder(root, `.bakery/examples/${name}`);
+    const kind = (word) => examples.filter((file) => path.basename(file).startsWith(word));
+    if (!one || !kind("bad").length || !kind("good").length) return { name, state: "no examples" };
+    const passesOn = (file) => runShell(root, one.replaceAll("{}", quote(file))).ok;
+    const wrong = [...kind("bad").filter(passesOn), ...kind("good").filter((file) => !passesOn(file))];
+    return { name, state: wrong.length ? "wrong" : "works", wrong };
+  });
+}
+
+export function findSkips(root) {
+  const { skipMarks, base } = readConfig(root);
+  return changedFiles(root, base)
+    .filter((file) => !file.startsWith(".bakery/") && existsSync(path.join(root, file)))
+    .flatMap((file) =>
+      readFileSync(path.join(root, file), "utf8")
+        .split("\n")
+        .flatMap((line, index) => (skipMarks.some((mark) => line.includes(mark)) ? [`${file}:${index + 1} ${line.trim()}`] : [])),
+    );
 }
 
 export function describeProblems(problems) {
   return problems
     .map(({ where, what, why, fix, output }) =>
-      [`${where}`, `  What: ${what}`, why && `  Why:  ${why}`, fix && `  Fix:  ${fix}`, output && indent(output)].filter(Boolean).join("\n"),
+      [where, `  What: ${what}`, why && `  Why:  ${why}`, fix && `  Fix:  ${fix}`, output && indent(output)].filter(Boolean).join("\n"),
     )
     .join("\n\n");
 }

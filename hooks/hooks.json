@@ -1,12 +1,15 @@
 {
   "description": "Runs the bakery's checks while Claude works",
   "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.js", "start"] }] }
+    ],
     "UserPromptSubmit": [
       { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.js", "message"] }] }
     ],
     "PreToolUse": [
       {
-        "matcher": "Read|Grep|Glob|Edit|Write|NotebookEdit|Bash",
+        "matcher": "Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|mcp__.*create_pull_request",
         "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.js", "before"] }]
       }
     ],

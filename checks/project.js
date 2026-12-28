@@ -1,69 +1,54 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const bakeryHome = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const personalHome = process.env.BAKERY_PERSONAL ?? path.join(homedir(), ".bakery");
+export const settingsFile = ".bakery/bakery.json";
+export const mapFile = ".bakery/map.md";
 
-export function git(root, ...args) {
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
+export function git(root, args, env = {}) {
+  const result = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, env: { ...process.env, ...env } });
   return result.status === 0 ? result.stdout.trimEnd() : null;
 }
 
 export function findRoot(start = process.cwd()) {
-  return git(start, "rev-parse", "--show-toplevel");
+  return git(start, ["rev-parse", "--show-toplevel"]);
 }
 
 export function readConfig(root) {
-  const file = path.join(root, ".bakery/bakery.json");
+  const file = path.join(root, settingsFile);
   if (!existsSync(file)) return null;
-  return {
-    base: "main",
-    mainFolderFiles: [],
-    folders: {},
-    commands: {},
-    tests: [],
-    heldBack: null,
-    outside: {},
-    pictures: null,
-    pr: ["pictures", "map", "checks", "skips", "rules"],
-    ...JSON.parse(readFileSync(file, "utf8")),
-  };
+  const defaults = { base: "main", checks: {}, tests: [], heldBack: null, locked: [], imports: null, skipMarks: [], outside: {} };
+  return { ...defaults, ...JSON.parse(readFileSync(file, "utf8")) };
 }
 
-const lines = (text) => (text ? text.split("\n").filter(Boolean) : []);
+const lines = (text) => (text ? text.split("\0").filter(Boolean) : []);
+const isOurs = (file) => file.startsWith(".bakery/");
 
-export function allFiles(root) {
-  return lines(git(root, "ls-files", "-co", "--exclude-standard")).filter((file) => existsSync(path.join(root, file)));
-}
-
-export function mergeBase(root, base) {
-  return git(root, "merge-base", "HEAD", `origin/${base}`) ?? git(root, "merge-base", "HEAD", base);
+export function projectFiles(root) {
+  return lines(git(root, ["ls-files", "-coz", "--exclude-standard"])).filter((file) => !isOurs(file) && existsSync(path.join(root, file)));
 }
 
 export function changedFiles(root, base) {
-  const start = mergeBase(root, base);
-  const untracked = lines(git(root, "ls-files", "-o", "--exclude-standard"));
-  const changed = start ? lines(git(root, "diff", "--name-only", start)) : [];
-  const files = [...new Set([...changed, ...untracked])].filter((file) => existsSync(path.join(root, file)));
-  return start && (changed.length || untracked.length) ? files : allFiles(root);
+  const start = git(root, ["merge-base", "HEAD", `origin/${base}`]) ?? git(root, ["merge-base", "HEAD", base]);
+  const changed = start ? lines(git(root, ["diff", "--name-only", "-z", start])) : projectFiles(root);
+  return [...new Set([...changed, ...lines(git(root, ["ls-files", "-oz", "--exclude-standard"]))])];
+}
+
+export function hashText(text) {
+  return createHash("sha256").update(text).digest("hex").slice(0, 16);
 }
 
 export function hashFile(file) {
-  return createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 16);
+  return hashText(readFileSync(file));
 }
 
-export function filesUnder(root, folder) {
-  const start = path.join(root, folder);
-  if (!existsSync(start)) return [];
-  if (lstatSync(start).isFile()) return [folder];
-  return readdirSync(start, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)))
-    .sort();
+export function filesUnder(root, place) {
+  const files = lines(git(root, ["ls-files", "-coz", "--exclude-standard", "--", `:(literal)${place}`]));
+  return [...new Set(files)].filter((file) => existsSync(path.join(root, file))).sort();
 }
 
 export function isUnder(file, folder) {
@@ -71,43 +56,42 @@ export function isUnder(file, folder) {
 }
 
 export function fingerprint(root) {
-  const hash = createHash("sha256").update(git(root, "rev-parse", "HEAD") ?? "none");
-  for (const file of lines(git(root, "ls-files", "-mo", "--exclude-standard"))) {
-    const full = path.join(root, file);
-    hash.update(file).update(existsSync(full) && lstatSync(full).isFile() ? hashFile(full) : "gone");
+  const room = mkdtempSync(path.join(tmpdir(), "bakery-index-"));
+  const index = path.join(room, "index");
+  const current = path.resolve(root, git(root, ["rev-parse", "--git-path", "index"]));
+  if (existsSync(current)) {
+    copyFileSync(current, index);
+    // Git skips files older than its index, so a copy that looks newer would hide an edit made in the same second.
+    const saved = Math.floor(statSync(current).mtimeMs / 1000);
+    utimesSync(index, saved, saved);
   }
-  hash.update(git(root, "diff", "--cached", "--raw") ?? "");
-  return hash.digest("hex");
+  git(root, ["add", "-A"], { GIT_INDEX_FILE: index });
+  const tree = git(root, ["write-tree"], { GIT_INDEX_FILE: index });
+  rmSync(room, { recursive: true });
+  return tree;
 }
 
-export function stateFolder(root) {
+export function stateFile(root, name) {
   const folder = path.join(root, ".bakery/.state");
   mkdirSync(folder, { recursive: true });
   writeFileSync(path.join(folder, ".gitignore"), "*\n");
-  return folder;
+  return path.join(folder, name);
+}
+
+export function readState(root, name) {
+  const file = stateFile(root, name);
+  return existsSync(file) ? readFileSync(file, "utf8") : null;
+}
+
+export function writeState(root, name, text) {
+  writeFileSync(stateFile(root, name), text);
+}
+
+export function clearState(root, ...names) {
+  for (const name of names) rmSync(stateFile(root, name), { force: true });
 }
 
 export function runShell(root, command, options = {}) {
   const result = spawnSync("bash", ["-c", command], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, ...options });
-  return { ok: result.status === 0, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
-}
-
-export function tool(name) {
-  const platform = `${process.platform}-${process.arch}`;
-  const direct = {
-    "ast-grep": [`@ast-grep/cli-${platform}/ast-grep`, `@ast-grep/cli-${platform}-gnu/ast-grep`, `@ast-grep/cli-${platform}-msvc/ast-grep.exe`],
-    depcruise: ["dependency-cruiser/bin/dependency-cruiser.mjs"],
-  }[name];
-  const found = direct.map((file) => path.join(bakeryHome, "node_modules", file)).find(existsSync);
-  if (!found) throw new Error(`The bakery's own tools are missing. Run: npm ci --prefix ${bakeryHome}`);
-  return found;
-}
-
-export function capture(command, args, cwd) {
-  try {
-    return execFileSync(command, args, { cwd, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
-  } catch (error) {
-    if (error.stdout) return error.stdout;
-    throw new Error(error.stderr || error.message);
-  }
+  return { ok: result.status === 0, status: result.status, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
 }

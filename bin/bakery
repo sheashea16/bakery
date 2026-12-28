@@ -1,123 +1,115 @@
 #!/usr/bin/env node
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { approve, approveTests, groups } from "../checks/approved.js";
-import { bakeryHome, filesUnder, findRoot, fingerprint, hashFile, personalHome, readConfig, runShell, stateFolder } from "../checks/project.js";
-import { testRules } from "../checks/rules.js";
-import { describeProblems, fullCheck } from "../checks/run.js";
-import { suggestConfig } from "../checks/suggest.js";
-import { writePr } from "../checks/pr.js";
+import { pullRequestFacts } from "../checks/facts.js";
+import { drawMap } from "../checks/map.js";
+import { bakeryHome, filesUnder, findRoot, fingerprint, git, hashFile, projectFiles, readConfig, readState, runShell, writeState } from "../checks/project.js";
+import { describeProblems, fullCheck, tryChecks } from "../checks/run.js";
+
+const usage = `bakery map [part]         show the project as a tree, or one branch of it
+bakery check [--pr]       run the checks, with --pr also the slow ones
+bakery try                try every check on its good and bad examples
+bakery ask "<question>"   let Claude stop unfinished, with a question for you
+bakery outside <job>      hand the tests or the audit to another company's model
+bakery facts              what every pull request has to say
+bakery approve <what>     plan, tests or rules (only you can do this, not Claude)`;
 
 const [command, ...rest] = process.argv.slice(2);
 const root = findRoot();
-
-const usage = `bakery setup              look at this project and suggest its settings
-bakery check              run every check
-bakery approve <what>     plan, tests or rules (only you can do this, not Claude)
-bakery ask "<question>"   let Claude stop unfinished, with a question for you
-bakery outside <job>      hand the tests or the audit to another company's model
-bakery test-rules         try every rule on its good and bad example
-bakery keep <rule>        use a rule from this project in all your projects
-bakery pr                 write the pull request`;
+const mostAudits = 3;
 
 const commands = {
-  setup() {
-    mkdirSync(path.join(root, ".bakery/plans"), { recursive: true });
-    mkdirSync(path.join(root, ".bakery/rule-examples"), { recursive: true });
-    const file = path.join(root, ".bakery/bakery.json");
-    if (existsSync(file)) stop(".bakery/bakery.json is already there.");
-    writeFileSync(file, `${JSON.stringify(suggestConfig(root), null, 2)}\n`);
-    stateFolder(root);
-    console.log('Wrote .bakery/bakery.json. Read it, change what is wrong, then type "approve rules".');
+  map([part]) {
+    console.log(drawMap(root, part) || (part ? `"${part}" is not on the map.` : "The map is empty."));
   },
 
-  check() {
-    needConfig();
-    const report = fullCheck(root);
-    for (const { name, problems } of report.results) {
+  check(options) {
+    const forPr = options.includes("--pr");
+    const { ok, results, skipped } = fullCheck(root, { forPr });
+    for (const { name, problems } of results) {
       console.log(`${problems.length ? "FAIL" : "pass"}  ${name}`);
       if (problems.length) console.log(`\n${describeProblems(problems)}\n`);
     }
-    if (report.warnings.length) console.log(`\nWarnings, not blocking:\n${describeProblems(report.warnings)}`);
-    const skipped = Object.entries(report.notRead).map(([kind, count]) => `${count} ${kind}`);
-    if (skipped.length) console.log(`\nThe shortcut rules cannot read: ${skipped.join(", ")}`);
-    if (report.ok) writeFileSync(path.join(stateFolder(root), "passed"), fingerprint(root));
-    process.exitCode = report.ok ? 0 : 1;
+    for (const reason of skipped) console.log(`----  ${reason}`);
+    process.exitCode = ok ? 0 : 1;
+    if (!ok) return;
+    const version = fingerprint(root);
+    writeState(root, "passed", version);
+    if (forPr) writeState(root, "pr-check", JSON.stringify({ version, passed: results.map(({ name }) => name), skipped }));
   },
 
-  approve([group]) {
-    const config = needConfig();
-    if (!groups.includes(group)) stop(`Approve one of: ${groups.join(", ")}`);
-    console.log(`Approved ${group}: ${approve(root, config, group)} file(s).`);
+  try() {
+    const tried = tryChecks(root);
+    for (const { name, state, wrong = [] } of tried) console.log(`${state.padEnd(12)} ${name}${wrong.map((file) => `\n             got this one wrong: ${file}`).join("")}`);
+    process.exitCode = tried.some(({ state }) => state === "wrong") ? 1 : 0;
   },
 
   ask(words) {
-    needConfig();
     if (!words.length) stop("What is the question?");
-    writeFileSync(path.join(stateFolder(root), "question"), words.join(" "));
+    writeState(root, "question", words.join(" "));
     console.log("Now stop and put the question to the person.");
   },
 
   outside([job]) {
-    const config = needConfig();
+    const config = readConfig(root);
     if (!["tests", "audit"].includes(job)) stop("The job is tests or audit.");
+    const helper = job === "tests" ? "test-writer" : "auditor";
     const run = config.outside[job];
-    if (!run) stop(`No outside model is set for ${job} in .bakery/bakery.json. Use the bakery's own ${job === "tests" ? "test-writer" : "auditor"} agent instead.`);
-    const room = mkdtempSync(path.join(tmpdir(), "bakery-"));
-    const request = ".bakery/.state/request.md";
-    if (job === "tests" && ![request, ".bakery/plans"].some((file) => filesUnder(root, file).length)) stop("There is no request or plan to write tests from.");
-    const notTheCode = [request, ".bakery/bakery.json", ".bakery/plans", ...config.mainFolderFiles, ...config.tests].filter((file) => existsSync(path.join(root, file)));
-    if (job === "tests") for (const file of notTheCode) cpSync(path.join(root, file), path.join(room, file), { recursive: true });
-    else cpSync(root, room, { recursive: true, filter: (file) => !file.includes("node_modules") });
-    const instructions = readFileSync(path.join(bakeryHome, "agents", job === "tests" ? "test-writer.md" : "auditor.md"), "utf8");
-    const input = `${instructions.replace(/^---[\s\S]*?---\n/, "")}\nTest folders: ${config.tests.join(", ")}\nHeld-back folder: ${config.heldBack?.folder ?? "none"}\n`;
+    if (!run) stop(`No outside model is set for ${job} in .bakery/bakery.json. Use the bakery's own ${helper} agent instead.`);
+    const audits = Number(readState(root, "audits") ?? 0);
+    if (job === "audit" && audits >= mostAudits) stop(`This request was already audited ${mostAudits} times. Use "bakery ask" and let the person decide.`);
+
+    const room = copyFor(job, config);
+    const instructions = readFileSync(path.join(bakeryHome, "agents", `${helper}.md`), "utf8").replace(/^---[\s\S]*?---\n/, "");
+    const input = `${instructions}\nTest folders: ${config.tests.join(", ")}\nHeld-back folder: ${config.heldBack?.folder ?? "none"}\nMain branch: ${config.base}\n`;
     const { ok, output } = runShell(room, run, { input });
     console.log(output);
     if (!ok) stop("The outside model did not finish. Nothing was copied back.");
+
     const before = (file) => existsSync(path.join(root, file)) && hashFile(path.join(root, file));
     const written = config.tests.flatMap((folder) => filesUnder(room, folder)).filter((file) => before(file) !== hashFile(path.join(room, file)));
-    for (const file of written) cpSync(path.join(room, file), path.join(root, file), { recursive: true });
-    approveTests(root, written);
-    console.log(`Copied back and approved: ${written.length} test file(s).`);
+    for (const file of written) cpSync(path.join(room, file), path.join(root, file));
+    if (written.length) approveTests(root, written);
+    console.log(`Tests it added or changed: ${written.join(", ") || "none"}`);
+    if (job === "tests") return;
+    writeState(root, "audits", String(audits + 1));
+    writeState(root, "audited", fingerprint(root));
   },
 
-  "test-rules"() {
-    const folder = root && existsSync(path.join(root, ".bakery")) ? stateFolder(root) : mkdtempSync(path.join(tmpdir(), "bakery-"));
-    const { ok, output, withoutExamples } = testRules(root, folder);
-    console.log(output);
-    for (const file of withoutExamples) console.log(`No good and bad example for ${file}`);
-    process.exitCode = ok ? 0 : 1;
+  facts() {
+    const check = readState(root, "pr-check");
+    if (!check || JSON.parse(check).version !== fingerprint(root)) stop('This version has not passed "bakery check --pr" yet.');
+    console.log(pullRequestFacts(root));
   },
 
-  keep([rule]) {
-    for (const folder of ["rules", "rule-examples"]) {
-      const from = path.join(root, ".bakery", folder, `${rule}.yml`);
-      if (!existsSync(from)) stop(`${from} is not there.`);
-      mkdirSync(path.join(personalHome, folder), { recursive: true });
-      copyFileSync(from, path.join(personalHome, folder, `${rule}.yml`));
-    }
-    console.log(`${rule} now applies to all your projects.`);
-  },
-
-  pr() {
-    const config = needConfig();
-    const report = fullCheck(root);
-    if (!report.ok) stop('The checks do not pass yet. Run "bakery check".');
-    console.log(writePr(root, config, report));
+  approve([group]) {
+    if (!groups.includes(group)) stop(`Approve one of: ${groups.join(", ")}`);
+    console.log(`Approved ${group}: ${approve(root, readConfig(root), group)} file(s).`);
   },
 };
+
+function copyFor(job, config) {
+  const request = ".bakery/.state/request.md";
+  const plans = filesUnder(root, ".bakery/plans");
+  if (job === "tests" && !plans.length && !existsSync(path.join(root, request))) stop("There is no request or plan to write tests from.");
+  const lockedFiles = config.locked.map((entry) => entry.split("#")[0]);
+  const withoutCode = [request, ".gitignore", ".bakery/bakery.json", ".bakery/map.md", ...plans, ...lockedFiles, ...config.tests.flatMap((folder) => filesUnder(root, folder))];
+  const everything = [request, ...filesUnder(root, ".bakery").filter((file) => !file.startsWith(".bakery/.state/")), ...projectFiles(root), ".git"];
+  const room = mkdtempSync(path.join(tmpdir(), "bakery-"));
+  for (const file of job === "tests" ? withoutCode : everything)
+    if (existsSync(path.join(root, file))) cpSync(path.join(root, file), path.join(room, file), { recursive: true });
+  if (job === "tests") git(room, ["init", "-q"]);
+  return room;
+}
 
 function stop(message) {
   console.error(message);
   process.exit(1);
 }
 
-function needConfig() {
-  if (!root) stop("This is not a git repository.");
-  return readConfig(root) ?? stop("The bakery is not set up here. Run: bakery setup");
-}
-
 if (!commands[command]) stop(usage);
-if (command !== "test-rules" && !root) stop("This is not a git repository.");
+if (!root) stop("This is not a git repository.");
+if (!readConfig(root)) stop('The bakery is not set up here. Ask Claude to "set up the bakery".');
 commands[command](rest);

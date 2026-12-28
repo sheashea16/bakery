@@ -2,32 +2,17 @@
 
 A compiler for your taste.
 
-A compiler refuses code that breaks the rules of a language. Bakery is a Claude Code plugin that does the same for the way you like software built: if a change breaks one of your practices, it does not go in.
+A compiler refuses code that breaks the rules of a language. Bakery is a Claude Code plugin that does the same for the way you like software built: if a change breaks one of your practices, it does not go in. It works in any project, in any language.
 
 ```mermaid
 graph LR
   Ask[You ask] --> Tests --> Write --> Check --> Use[Use it] --> Audit --> PR[Pull request]
   Check -- fails --> Write
+  Use -- does not work --> Write
   Audit -- shows a bug --> Write
-  PR -. something you did not like becomes a rule .-> Check
 ```
 
-**Status: first version.** It has built one small app. JavaScript and TypeScript get every check. Python gets all but the import check.
-
-## What stops a change
-
-Claude cannot finish while one of these fails. They are pass or fail, and no AI decides.
-
-| Check | What it refuses |
-| --- | --- |
-| Files are where they belong | A file in the main folder, or in a folder you did not list |
-| Folders only use what they may | An import your folder list does not allow, or two files that need each other |
-| No shortcuts | Tests that are switched off or can never fail, silenced checkers, swallowed errors, code that acts differently under test |
-| Plan, tests and rules are the approved ones | A test or rule (or a plan, if you made one) that changed without a yes from you |
-| Your project's own checks | Whatever your project already runs: types, lint, tests |
-| Held-back tests | Code that only works for the tests Claude can see |
-
-The code writer does not write the tests. A separate helper, or another company's model, writes them from what you typed, word for word, and never sees the code.
+Claude goes around until everything passes, then opens the pull request. When the same thing fails three times, it stops and asks you.
 
 ## Install
 
@@ -38,50 +23,55 @@ In Claude Code:
 /plugin install bakery@bakery
 ```
 
-Then, in any project, ask Claude to "bake" something. It starts right away. If you want to agree on a plan first, say so. The first time, it looks at your project and suggests settings.
+Then ask Claude to "set up the bakery" once in your project, and to "bake" something. It needs Node 20 or newer, and nothing else.
 
-You say yes by typing `approve plan`, `approve tests` or `approve rules`. Claude cannot do that for you.
+You say yes by typing `approve rules`, `approve tests` or `approve plan`. Claude is not allowed to do that for you.
 
-## Settings
+**To have ChatGPT check Claude's work**, install [Codex](https://developers.openai.com/codex/cli), run `codex login`, and tell Claude to use it for the audit. Without it, a separate Claude does the audit.
 
-One file per project, `.bakery/bakery.json`:
+## What stops a change
 
-| Setting | What it is |
+These pass or fail, and no AI decides. They run while Claude works, and again on GitHub.
+
+| Check | What it refuses |
 | --- | --- |
-| `folders` | Every folder, what it is for, and which others it `mayUse` |
-| `mainFolderFiles` | The only files allowed in the main folder |
-| `commands` | Your project's own checks |
-| `tests`, `heldBack` | Where the tests are, and the ones Claude cannot read |
-| `outside` | Commands that run another company's model for `tests` and `audit` |
-| `pictures`, `pr` | Where screenshots go, and what a pull request shows, in order |
+| The map matches the project | A file nobody has a place for, or a part using one it should not |
+| Your checks | Anything your project already runs, plus the rules Claude wrote with you |
+| Tests and rules are the approved ones | A test or rule that changed without your yes |
+| Held-back tests | Code that only works for the tests Claude can see |
 
-To use Codex for the other side:
+The one who writes the code does not write the tests. A separate helper writes them from what you typed, word for word, and never sees the code.
 
-```json
-"outside": {
-  "tests": "codex exec - --sandbox workspace-write --skip-git-repo-check",
-  "audit": "codex exec - --sandbox workspace-write --skip-git-repo-check"
-}
+## The project map
+
+`.bakery/map.md` is a tree of what your project does and where each part lives. Claude reads it first. The checks compare it with the real code, so it cannot go out of date.
+
+```
+- booking: books a visit
+    in: src/booking
+    uses: calendar
+    - reminders: texts people the day before
+        in: src/booking/reminders
+- calendar: knows which times are free
+    in: src/calendar
 ```
 
-## Teaching it
+## Skills
 
-Say what you did not like. Claude writes a rule with one bad and one good example, and you approve it. New rules warn before they block. Skipping a rule is allowed (`// ast-grep-ignore`), and every skip shows up in the pull request.
+All of these are plain text. Change them to fit you, or tell Claude what you want different.
 
-## What it cannot do yet
+| Skill | What it does |
+| --- | --- |
+| `set-up` | Learns your project, draws the map and writes the checks in your language |
+| `bake` | The loop above |
+| `verify` | Uses the app, then proves the change with random inputs, broken code, TLA+ or Lean |
+| `pull-request` | What a pull request looks like |
+| `trigger` | Starts work by itself: at a time, or when something happens |
+| `recipe` | Uses a [recipe](recipes/), or saves one |
+| `learn` | Turns something you did not like into a check |
+
+## What it cannot do
 
 - It stops shortcuts, not someone determined to get around it. A shell command written to dodge the checks could.
-- Codex and other outside models have only been tried with a stand-in.
-- It does not run on GitHub, put anything live, or start work by itself.
-
-## Folders
-
-| Folder | What it is for |
-| --- | --- |
-| `bin/` | The `bakery` command |
-| `checks/` | What can refuse a change |
-| `rules/`, `rule-examples/` | The shortcut rules, each with good and bad examples |
-| `hooks/` | When the checks run |
-| `skills/`, `agents/` | The steps, and the two helpers |
-
-It leans on [ast-grep](https://ast-grep.github.io) for the rules and [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) for the imports.
+- On GitHub, approvals are a file in the change. Always look when a pull request says a rule or test changed.
+- It has not been tried with a real Codex account yet, only a stand-in.
