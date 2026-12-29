@@ -10,7 +10,7 @@ Most projects:
 - [ ] **Linting**: the code follows the project's lint rules.
 - [ ] **Unit**: one small piece works on its own.
 - [ ] **Integration**: pieces work together, like the code and its database.
-- [ ] **End-to-end**: a whole task works from start to finish, like signing up.
+- [ ] **End-to-end**: a whole task works from start to finish, like signing up. These are slow, so only for the few things that can't break.
 - [ ] **Regression**: every new behavior and fixed bug gets a test, and the test stays.
 
 When the project needs it:
@@ -19,9 +19,9 @@ When the project needs it:
 - [ ] **Visual regression**: compare screenshots before and after. For projects where looks matter.
 - [ ] **Security scanning**: look for leaked passwords, unsafe code and packages with known holes. For projects with logins, private data or many packages.
 - [ ] **Property-based**: a rule holds for lots of made-up inputs, like "the shares add up to the bill". For math and tricky logic.
-- [ ] **Fuzzing**: feed it broken and random input, and it never crashes. For code that reads files or input from strangers.
+- [ ] **Fuzzing**: feed it broken and random input for a minute, and it never crashes. For code that reads files or input from strangers.
 - [ ] **Differential**: the old and new versions give the same answers. For rewrites.
-- [ ] **Mutation**: break the changed code on purpose. If no test fails, the tests are too weak. For code that has to be right.
+- [ ] **Mutation**: break the code on purpose, only where the pull request changed it. If no test fails, the tests are too weak. For code that has to be right.
 
 ## By Claude, before the pull request
 
