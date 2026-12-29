@@ -36,7 +36,7 @@ Click one to read it.
 | Type this | What you get |
 | --- | --- |
 | [`/setup`](skills/setup/SKILL.md) | The [tests](skills/bake/testing.md) your project needs, running on GitHub, and [a reviewer](skills/setup/reviewers.md) if you want one |
-| [`/prep a blog for my site`](skills/prep/SKILL.md) | Your idea questioned, made smaller, and turned into a half-page plan for `bake` |
+| [`/prep a blog for my site`](skills/prep/SKILL.md) | Your idea talked through until you both mean the same thing, and a short plan for `bake` |
 | [`/bake add dark mode`](skills/bake/SKILL.md) | Pull requests that are tested and ready to review |
 | [`/fix the menu is cut off`](skills/fix/SKILL.md) | The mistake fixed, and a test or rule if it happens again |
 | [`/taste I like short commit messages`](skills/taste/SKILL.md) | A rule that `bake` follows from then on |

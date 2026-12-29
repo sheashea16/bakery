@@ -5,22 +5,10 @@ description: Think an idea through with the person before anything is built. Use
 
 # prep
 
-Help the person decide what to build, and if it's worth building. Read `MAP.md`, `taste/` and the code the idea touches first, so you never ask something you could look up. Don't write any code.
+Talk the idea through until you and the person mean the same thing by it. Don't write any code.
 
-Start with what you think they really want, and the best case for something smaller or for not building it. If the project already does part of it, show them where.
+- Look through the project first, so you never ask something you could look up.
+- Say what you think they want and why, so they can correct you. If the project already does part of it, or something smaller would do, say so.
+- Ask one question at a time, only when the answer would change what gets built, with the answer you'd pick. If words aren't enough, show sketches.
 
-Then ask one question at a time:
-
-- Only ask if a different answer would change what gets built. Say what each answer leads to, which one you'd pick and why.
-- If it's about how something looks or works for the people using it, show two or three sketches that are really different, so they can react instead of describe.
-- If an answer doesn't fit what they said they want, say so. Once they've decided, go with it.
-
-Stop when no answer would change the plan, even if that's before the first question. End in the chat with half a page:
-
-- **Building:** what it does, and who it's for.
-- **Not building:** what you both left out, and why.
-- **It works when:** what they can do in the real app that they can't do now.
-- **Biggest guess:** what would hurt most if it's wrong, and the cheapest way to find out.
-- **Pull requests:** in order, each one small and useful by itself.
-
-Then they can say `/bake`. If the answer is not to build it, say that instead.
+You're done when they agree with a short plan in the chat: what you're building, what you're not, how you'll both know it works, and the small pull requests that get there. Then they can say `/bake`.
