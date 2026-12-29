@@ -11,7 +11,7 @@ Show [this list](../bake/testing.md) by test name, with "(recommended)" next to 
 
 Let the person choose, and save the list as `taste/testing.md` with their picks ticked. If that file is already there, only suggest what should change.
 
-Then ask "How should your pull requests look?", with the styles on [this page](pr-styles.md) and Skip. Show the example for each. Save their pick and its example as `taste/pr-style.md`.
+Then use `pr-style` to ask how their pull requests should look.
 
 One small pull request holds what they picked, and every ticked GitHub test runs on every pull request from then on. If the project already fails one, say so instead of hiding it. Then give the person the link to the GitHub setting that blocks merging when tests fail, since only they can turn it on.
 

@@ -26,11 +26,17 @@ A picture of the parts that changed and how they connect.
 
 ## Proof card
 
-What was tried, and what happened. Add a screenshot if there is something to see.
+A screenshot of the change working. If there is nothing to see, show what was tried and what happened instead.
 
 > People can now see their total before they pay.
 >
+> *(screenshot of the cart, showing a total of $12.50)*
+
+With nothing to see:
+
+> Totals now include tax.
+>
 > | Tried | Result |
 > |---|---|
-> | Two items in the cart | Shows $12.50 |
-> | An empty cart | Shows $0.00 |
+> | Two items | $13.50 with tax |
+> | No items | $0.00 |

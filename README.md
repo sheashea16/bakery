@@ -7,12 +7,13 @@
 
 A compiler for your taste.
 
-A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has four skills:
+A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has five skills:
 
 - [`setup`](skills/setup/SKILL.md) looks through your project and recommends which tests it needs.
 - [`bake`](skills/bake/SKILL.md) turns a request into pull requests that are ready to review.
 - [`fix`](skills/fix/SKILL.md) fixes a mistake, and makes it hard to repeat if it keeps happening. It is based on [`correct`](https://github.com/cursor/plugins/tree/main/pstack/skills/correct) by Lauren Tan.
 - [`taste`](skills/taste/SKILL.md) saves how you like things as a rule.
+- [`pr-style`](skills/pr-style/SKILL.md) lets you choose how your pull requests look.
 
 The larger version it replaces is on the [`full-version`](https://github.com/sheashea16/bakery/tree/full-version) branch.
 
@@ -48,7 +49,7 @@ Your picks are saved in `taste/testing.md`. To change them, edit that file or te
 
 ## Your pull requests
 
-`/setup` asks how you want your pull requests to look, and shows [an example of each style](skills/setup/pr-styles.md). Your pick is saved in `taste/pr-style.md`, and `bake` follows it.
+`/setup` asks how you want your pull requests to look, and shows [an example of each style](skills/pr-style/styles.md). Your pick is saved in `taste/pr-style.md`, and `bake` follows it. To change it later, use `/pr-style`.
 
 ## Your reviewer
 
