@@ -6,4 +6,4 @@ This project uses the ticked tests.
 - [ ] **Linting**: the code follows the project's lint rules.
 - [ ] **Regression**: every new behavior and fixed bug gets a test, and the test stays.
 - [ ] **Mutation**: break the changed code on purpose. If no test fails, the tests are too weak.
-- [ ] **Fuzzing**: use the app with random clicks and typing, or call the code with random inputs if there is no app. A fixed seed makes every run the same.
+- [ ] **Monkey testing**: use the app like a person would, look at whether everything is right, and try to break it. A bug it finds gets a regression test.

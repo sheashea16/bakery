@@ -37,7 +37,7 @@ The first time you use `bake` in a project, it asks which tests you want:
 | Linting | Makes sure the code follows your lint rules |
 | Regression | Adds a test for every new behavior and fixed bug, and keeps it |
 | Mutation | Breaks the changed code on purpose to see if a test notices |
-| Fuzzing | Uses the app with random clicks and typing, or calls the code with random inputs |
+| Monkey testing | Claude uses the app, looks at whether everything is right, and tries to break it |
 
 Your picks are saved in `taste/testing.md`. To change them, edit that file or tell `/taste`.
 
