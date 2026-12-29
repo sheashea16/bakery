@@ -9,4 +9,6 @@ Look through the project: what it does, how complex it is, what would hurt most 
 
 Show [this list](../bake/testing.md) by test name, with "(recommended)" next to the ones worth it here. A simple project needs only a few. Leave out the reasons unless the person asks.
 
-Let the person choose. Then save the list as `taste/testing.md` with their picks ticked. If that file is already there, only suggest what should change.
+Let the person choose, and save the list as `taste/testing.md` with their picks ticked. If that file is already there, only suggest what should change.
+
+Setup is done when one small pull request holds that file, and every ticked GitHub test runs on every pull request. If the project already fails one, say so instead of hiding it. Then give the person the link to the GitHub setting that blocks merging when tests fail, since only they can turn it on.
