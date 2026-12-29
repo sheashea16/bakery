@@ -32,6 +32,10 @@ It becomes a rule in your project's `taste/` folder, one short file per rule, an
 
 The first time, the folder is made for you with [one example](taste/example.md) that shows what a rule looks like. Claude skips the example, so the only rules are yours.
 
+## Your mistakes
+
+`fix` keeps a short list of past mistakes in your project's `MISTAKES.md`, so a new chat can tell when one is a repeat. The first time, it only gets fixed. The second time, it also gets a test, a lint rule or a taste rule.
+
 ## Your tests
 
 Start with:
