@@ -7,7 +7,7 @@
 
 A compiler for your taste.
 
-A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has eight skills:
+A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has nine skills:
 
 - [`setup`](skills/setup/SKILL.md) looks through your project and recommends which tests it needs.
 - [`bake`](skills/bake/SKILL.md) turns a request into pull requests that are ready to review.
@@ -15,6 +15,7 @@ A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far 
 - [`taste`](skills/taste/SKILL.md) saves how you like things as a rule.
 - [`pr-style`](skills/pr-style/SKILL.md) lets you choose how your pull requests look.
 - [`organize`](skills/organize/SKILL.md) sorts your folders by feature, so Claude can find things without searching everywhere.
+- [`glaze`](skills/glaze/SKILL.md) cleans up messy code without changing what it does.
 - [`recipe`](skills/recipe/SKILL.md) turns a feature into one file you can reuse in any project.
 - [`trigger`](skills/trigger/SKILL.md) starts Claude by itself when something happens, and you get a pull request.
 
