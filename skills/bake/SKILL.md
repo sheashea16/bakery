@@ -17,4 +17,6 @@ If the project has a `taste/` folder, follow the rules in it.
 
 If there is no `taste/testing.md` yet, ask which tests from [this list](testing.md) the person wants, and save it there. Run each ticked test where the list says.
 
+If another model reviews the pull request, check each comment against the code. Fix the real problems, and say why you skipped the rest.
+
 Solve the real problem, not just the test. If you're stuck, say why.
