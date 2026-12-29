@@ -29,15 +29,7 @@ The first time, the folder is made for you with [one example](taste/example.md) 
 
 ## Your tests
 
-The first time you use `bake` in a project, it asks which tests you want:
-
-| Test | What it does |
-| --- | --- |
-| Type checking | Makes sure values are the kind the code expects |
-| Linting | Makes sure the code follows your lint rules |
-| Regression | Adds a test for every new behavior and fixed bug, and keeps it |
-| Mutation | Breaks the changed code on purpose to see if a test notices |
-| Monkey testing | Claude uses the app, looks at whether everything is right, and tries to break it |
+The first time you use `bake` in a project, it asks which tests you want from [this list](skills/bake/testing.md). The list says what each test does and where it runs.
 
 Your picks are saved in `taste/testing.md`. To change them, edit that file or tell `/taste`.
 
