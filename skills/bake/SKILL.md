@@ -8,6 +8,7 @@ description: Turn a request into pull requests that are ready to review. Use whe
 Turn the request into pull requests that are ready to review. Each one:
 
 - Does one thing.
+- Leaves the code easier to change: each part has one clear job, is hard to use wrong, and nothing is left behind that's no longer used.
 - Passes the project's tests, including every kind ticked in `taste/testing.md`.
 - Shows it working in the real app.
 
