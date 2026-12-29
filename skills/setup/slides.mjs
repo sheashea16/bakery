@@ -26,8 +26,9 @@ const reviewers = [
   { name: "Skip", about: "Decide later" },
 ];
 const tidying = [
-  { name: "Yes", about: "One folder for each feature, in small pull requests" },
-  { name: "Skip", about: "Leave them as they are" },
+  { name: "Organize + glaze", about: "Sort the folders, then clean up the messiest code" },
+  { name: "Organize", about: "Sort the folders, one for each feature" },
+  { name: "Skip", about: "Leave it as it is" },
 ];
 
 const me = fileURLToPath(import.meta.url);
@@ -124,8 +125,8 @@ async function show() {
   const picked = await pick("Which tests should run?", tests, { ticked: new Set(tests.filter(({ about }) => about).map(({ name }) => name)) });
   const style = await pick("How should your pull requests look?", styles, { above: pages });
   const reviewer = await pick("Who should review your pull requests?", reviewers);
-  const organize = await pick("Organize your folders?", tidying);
-  write("picks", JSON.stringify({ tests: picked, style, reviewer, organize }));
+  const tidy = await pick("Clean up your project?", tidying);
+  write("picks", JSON.stringify({ tests: picked, style, reviewer, tidy }));
 
   const todo = [...picked, ...(style === "Skip" ? [] : ["Pull request style"]), ...(reviewer === "Skip" ? [] : [`${reviewer} reviews`])];
   const setting = () => {
