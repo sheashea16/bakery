@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" text-anchor="middle">
+<title>You, a trigger or a recipe start bake. Bake opens a pull request and you review it. If something is wrong, fix corrects it and remembers. Bake follows what setup, taste and pr-style saved. Organize and glaze keep the project tidy.</title>
+<rect x="2" y="2" width="200" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="102" y="32" font-size="22" font-weight="700" fill="#FFE3B0">You</text>
+<text x="102" y="54" font-size="16" fill="#C2B0A8">ask for something</text>
+<rect x="2" y="82" width="200" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="102" y="112" font-size="22" font-weight="700" fill="#FFE3B0">trigger</text>
+<text x="102" y="134" font-size="16" fill="#C2B0A8">starts by itself</text>
+<rect x="2" y="162" width="200" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="102" y="192" font-size="22" font-weight="700" fill="#FFE3B0">recipe</text>
+<text x="102" y="214" font-size="16" fill="#C2B0A8">reuses a feature</text>
+<path d="M208 35h16a10 10 0 0 1 10 10v140a10 10 0 0 1-10 10h-16M208 115h58m-7-7l7 7-7 7" fill="none" stroke="#8C7A74" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="274" y="50" width="212" height="130" rx="12" fill="#C63F2B" stroke="#C63F2B" stroke-width="2"/>
+<text x="380" y="112" font-size="30" font-weight="700" fill="#FFFFFF">bake</text>
+<text x="380" y="134" font-size="16" fill="#FFE3B0">builds and tests it</text>
+<path d="M494 115h50m-7-7l7 7-7 7" fill="none" stroke="#8C7A74" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="554" y="82" width="204" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="656" y="112" font-size="22" font-weight="700" fill="#FFE3B0">Pull request</text>
+<text x="656" y="134" font-size="16" fill="#C2B0A8">you review it</text>
+<path d="M656 156v98m-7-7l7 7 7-7" fill="none" stroke="#FF8A70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="645" y="207" font-size="16" font-weight="600" text-anchor="end" fill="#FF8A70">a mistake?</text>
+<rect x="554" y="264" width="204" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="656" y="294" font-size="22" font-weight="700" fill="#FFE3B0">fix</text>
+<text x="656" y="316" font-size="16" fill="#C2B0A8">fixes and remembers it</text>
+<rect x="2" y="250" width="500" height="126" rx="14" fill="#1D1815"/>
+<text x="252" y="361" font-size="16" fill="#C2B0A8">What bake follows in your project</text>
+<rect x="14" y="264" width="152" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="90" y="294" font-size="22" font-weight="700" fill="#FFE3B0">setup</text>
+<text x="90" y="316" font-size="16" fill="#C2B0A8">your tests</text>
+<rect x="176" y="264" width="152" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="252" y="294" font-size="22" font-weight="700" fill="#FFE3B0">taste</text>
+<text x="252" y="316" font-size="16" fill="#C2B0A8">your rules</text>
+<rect x="338" y="264" width="152" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="414" y="294" font-size="22" font-weight="700" fill="#FFE3B0">pr-style</text>
+<text x="414" y="316" font-size="16" fill="#C2B0A8">your PR look</text>
+<path d="M546 297h-36m7-7l-7 7 7 7" fill="none" stroke="#FF8A70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M380 242v-52m-7 7l7-7 7 7" fill="none" stroke="#8C7A74" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="424" width="374" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="189" y="454" font-size="22" font-weight="700" fill="#FFE3B0">organize</text>
+<text x="189" y="476" font-size="16" fill="#C2B0A8">sorts your folders by feature</text>
+<rect x="384" y="424" width="374" height="66" rx="12" fill="none" stroke="#8C7A74" stroke-width="2"/>
+<text x="571" y="454" font-size="22" font-weight="700" fill="#FFE3B0">glaze</text>
+<text x="571" y="476" font-size="16" fill="#C2B0A8">cleans up messy code</text>
+<text x="380" y="408" font-size="16" fill="#C2B0A8">Any time</text>
+</svg>
