@@ -17,7 +17,7 @@ The larger version it replaces is on the [`full-version`](https://github.com/she
 
 ## Your map
 
-`bake` keeps a `map/` folder in your project. It shows what the features are, which ones need each other, and where the code is, so Claude doesn't have to search the whole project. [See an example](skills/bake/map.md).
+`bake` keeps a `MAP.md` in your project. It shows what the features are, which ones need each other, and where the code is, so Claude doesn't have to search the whole project. [See an example](skills/bake/map.md).
 
 ## Your taste
 
