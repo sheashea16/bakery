@@ -48,7 +48,7 @@ Your picks are saved in `taste/testing.md`. To change them, edit that file or te
 
 ## Your reviewer
 
-`/setup` also asks who should review your pull requests: Claude, Codex or an open source model. You can skip it. [See what each one needs](skills/setup/reviewers.md).
+`/setup` also asks who should review your pull requests: Claude or Codex. You can skip it. [See what each one needs](skills/setup/reviewers.md).
 
 ## License
 
