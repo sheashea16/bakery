@@ -39,7 +39,7 @@ Click one to read it.
 | [`/prep a blog for my site`](skills/prep/SKILL.md) | Your idea talked through until you both mean the same thing, and a short plan for `bake` |
 | [`/bake add dark mode`](skills/bake/SKILL.md) | Pull requests that are tested and ready to review |
 | [`/fix the menu is cut off`](skills/fix/SKILL.md) | The mistake fixed, and a test or rule if it happens again |
-| [`/taste I like short commit messages`](skills/taste/SKILL.md) | A rule that `bake` follows from then on |
+| [`/taste I like short commit messages`](skills/taste/SKILL.md) | A lint rule or test if one can catch it, or a written rule that `bake` follows |
 | [`/pr-style`](skills/pr-style/SKILL.md) | Pull requests with mostly pictures, a mix, or mostly text |
 | [`/organize`](skills/organize/SKILL.md) | One folder for each feature and cleaner code, and your project does the same thing as before |
 | [`/recipe the undo button`](skills/recipe/SKILL.md) | [One file](skills/recipe/example.md) you can reuse in any project, or send to a friend |
@@ -50,7 +50,7 @@ Click one to read it.
 | File | What it's for |
 | --- | --- |
 | [`MAP.md`](skills/bake/map.md) | What your features are and where the code is, so Claude doesn't have to search |
-| [`taste/`](taste/example.md) | Your rules, one short file each |
+| [`taste/`](taste/example.md) | Your rules that take judgment, one short file each |
 | `MISTAKES.md` | Past mistakes, so Claude can tell when one is a repeat |
 | [`recipes/`](skills/recipe/example.md) | The features you saved to reuse |
 
