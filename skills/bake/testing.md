@@ -6,6 +6,7 @@ This project uses the ticked tests.
 
 Most projects:
 
+- [ ] **Build**: the app installs, builds and starts on a clean machine.
 - [ ] **Type checking**: values are the kind the code expects, like a number and not text.
 - [ ] **Linting**: the code follows the project's lint rules.
 - [ ] **Unit**: one small piece works on its own.
