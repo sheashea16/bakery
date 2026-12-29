@@ -1,9 +1,9 @@
 ---
-name: glaze
-description: Clean up a project's folders and code without changing what it does. Use when files are in places that don't make sense, when code works but is messy, repeated, unused or hard to change, or the person says "glaze", "organize", "refactor" or "clean up".
+name: organize
+description: Clean up a project's folders and code without changing what it does. Use when files are in places that don't make sense, when code works but is messy, repeated, unused or hard to change, or the person says "organize", "refactor" or "clean up".
 ---
 
-# glaze
+# organize
 
 Make the project easier to change, while it does the same thing as before:
 
