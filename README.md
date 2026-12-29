@@ -7,8 +7,9 @@
 
 A compiler for your taste.
 
-A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has three skills:
+A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has four skills:
 
+- [`setup`](skills/setup/SKILL.md) looks through your project and recommends which tests it needs.
 - [`bake`](skills/bake/SKILL.md) turns a request into pull requests that are ready to review.
 - [`fix`](skills/fix/SKILL.md) fixes a mistake, and makes it hard to repeat if it keeps happening. It is based on [`correct`](https://github.com/cursor/plugins/tree/main/pstack/skills/correct) by Lauren Tan.
 - [`taste`](skills/taste/SKILL.md) saves how you like things as a rule.
@@ -33,7 +34,15 @@ The first time, the folder is made for you with [one example](taste/example.md) 
 
 ## Your tests
 
-The first time you use `bake` in a project, it asks which tests you want from [this list](skills/bake/testing.md). The list says what each test does and where it runs.
+Start with:
+
+```
+/setup
+```
+
+Claude looks through your project and recommends tests from [this list](skills/bake/testing.md). A simple project gets a few, and a complex one gets more. You pick which ones to use.
+
+If you skip this, `bake` does it the first time you use it.
 
 Your picks are saved in `taste/testing.md`. To change them, edit that file or tell `/taste`.
 
