@@ -49,7 +49,9 @@ Your picks are saved in `taste/testing.md`. To change them, edit that file or te
 
 ## Your pull requests
 
-`/setup` asks how you want your pull requests to look, and shows [an example of each style](skills/pr-style/styles.md). Your pick is saved in `taste/pr-style.md`, and `bake` follows it. To change it later, use `/pr-style`.
+`/setup` asks how you want your pull requests to look: mostly pictures, a mix, or mostly text. Claude then uses [the picture that fits the change](skills/pr-style/pictures.md).
+
+Your pick is saved in `taste/pr-style.md`, and `bake` follows it. To change it later, use `/pr-style`.
 
 ## Your reviewer
 

@@ -5,6 +5,11 @@ description: Choose how pull requests should look in this project. Use when the 
 
 # pr-style
 
-Ask "How should your pull requests look?", with the styles on [this page](styles.md) and Skip. Show the example for each. If they describe something else, use that.
+Ask "How should your pull requests look?", with these choices:
 
-Save their pick and its example as `taste/pr-style.md`, replacing the old pick if there is one.
+- **Mostly pictures:** the picture comes first, and shows the change without reading anything. One line says what changed, and one says what to look out for. The rest is folded away.
+- **A mix:** a picture, then a short explanation.
+- **Mostly text:** a short explanation, with a picture only when words aren't enough.
+- **Skip**
+
+Save their pick as `taste/pr-style.md`, replacing the old one if there is one. Unless they skip, include what [this page](pictures.md) says about pictures.
