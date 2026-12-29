@@ -37,10 +37,6 @@ The first time you use `bake` in a project, it asks which tests you want from [t
 
 Your picks are saved in `taste/testing.md`. To change them, edit that file or tell `/taste`.
 
-## A second opinion
-
-You can have another model review Claude's pull requests. With Codex, follow [OpenAI's guide](https://learn.chatgpt.com/docs/third-party/github) and turn on "Automatic review" for your project. Claude fixes the real problems it finds.
-
 ## License
 
 [MIT](LICENSE)
