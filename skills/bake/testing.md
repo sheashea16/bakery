@@ -2,7 +2,7 @@
 
 This project uses the ticked tests.
 
-## On GitHub, for every pull request
+## On GitHub, for every pull request and after every merge
 
 Most projects:
 
