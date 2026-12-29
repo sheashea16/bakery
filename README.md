@@ -7,11 +7,11 @@
 
 A compiler for your taste.
 
-Trust your agents to write code the way you like it. Bakery is nine skills for Claude Code. You ask for something, and you get pull requests that are ready to review.
+Trust your agents to write code the way you like it. Bakery is eight skills for Claude Code. You ask for something, and you get pull requests that are ready to review.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/skills-dark.svg">
-  <img src="docs/skills-light.svg" alt="You, a trigger or a recipe start bake, which builds and tests it and opens a pull request for you to review. If there is a mistake, fix corrects it and remembers it. Bake follows your tests from setup, your rules from taste and your pull request look from pr-style. Any time, organize sorts your folders and glaze cleans up messy code." width="760">
+  <img src="docs/skills-light.svg" alt="You, a trigger or a recipe start bake, which builds and tests it and opens a pull request for you to review. If there is a mistake, fix corrects it and remembers it. Bake follows your tests from setup, your rules from taste and your pull request look from pr-style. Any time, glaze cleans up your folders and code." width="760">
 </picture>
 
 ## Install
@@ -40,8 +40,7 @@ Click one to read it.
 | [`/fix the menu is cut off`](skills/fix/SKILL.md) | The mistake fixed, and a test or rule if it happens again |
 | [`/taste I like short commit messages`](skills/taste/SKILL.md) | A rule that `bake` follows from then on |
 | [`/pr-style`](skills/pr-style/SKILL.md) | Pull requests with mostly pictures, a mix, or mostly text |
-| [`/organize`](skills/organize/SKILL.md) | One folder for each feature |
-| [`/glaze`](skills/glaze/SKILL.md) | Cleaner code that does the same thing as before |
+| [`/glaze`](skills/glaze/SKILL.md) | One folder for each feature and cleaner code, and your project does the same thing as before |
 | [`/recipe the undo button`](skills/recipe/SKILL.md) | [One file](skills/recipe/example.md) you can reuse in any project, or send to a friend |
 | [`/trigger when my tests fail on main, fix them`](skills/trigger/SKILL.md) | Claude [starts by itself](skills/trigger/example.yml) on GitHub, even when your computer is off |
 

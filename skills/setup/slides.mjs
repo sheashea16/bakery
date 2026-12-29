@@ -26,8 +26,7 @@ const reviewers = [
   { name: "Skip", about: "Decide later" },
 ];
 const tidying = [
-  { name: "Organize + glaze", about: "Sort the folders, then clean up the messiest code" },
-  { name: "Organize", about: "Sort the folders, one for each feature" },
+  { name: "Glaze", about: "Sort the folders, then clean up the messiest code" },
   { name: "Skip", about: "Leave it as it is" },
 ];
 
