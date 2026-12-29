@@ -27,6 +27,20 @@ It becomes a rule in your project's `taste/` folder, one short file per rule, an
 
 The first time, the folder is made for you with [one example](taste/example.md) that shows what a rule looks like. Claude skips the example, so the only rules are yours.
 
+## Your tests
+
+The first time you use `bake` in a project, it asks which tests you want:
+
+| Test | What it does |
+| --- | --- |
+| Type checking | Makes sure values are the kind the code expects |
+| Linting | Makes sure the code follows your lint rules |
+| Regression | Adds a test for every new behavior and fixed bug, and keeps it |
+| Mutation | Breaks the changed code on purpose to see if a test notices |
+| Monkey testing | Claude uses the app, looks at whether everything is right, and tries to break it |
+
+Your picks are saved in `taste/testing.md`. To change them, edit that file or tell `/taste`.
+
 ## License
 
 [MIT](LICENSE)

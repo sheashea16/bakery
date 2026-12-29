@@ -8,9 +8,11 @@ description: Turn a request into pull requests that are ready to review. Use whe
 Turn the request into pull requests that are ready to review. Each one:
 
 - Does one thing.
-- Tests any new behavior, and all tests and lint pass.
+- Passes the project's tests, including every kind ticked in `taste/testing.md`.
 - Shows it working in the real app.
 
 If the project has a `taste/` folder, follow the rules in it.
+
+If there is no `taste/testing.md` yet, ask which tests from [this list](testing.md) the person wants, and save it there.
 
 Solve the real problem, not just the test. If you're stuck, say why.
