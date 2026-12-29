@@ -25,6 +25,10 @@ const reviewers = [
   { name: "Codex", about: "Runs through ChatGPT" },
   { name: "Skip", about: "Decide later" },
 ];
+const tidying = [
+  { name: "Yes", about: "One folder for each feature, in small pull requests" },
+  { name: "Skip", about: "Leave them as they are" },
+];
 
 const me = fileURLToPath(import.meta.url);
 const [command, room, ...words] = process.argv.slice(2);
@@ -120,7 +124,8 @@ async function show() {
   const picked = await pick("Which tests should run?", tests, { ticked: new Set(tests.filter(({ about }) => about).map(({ name }) => name)) });
   const style = await pick("How should your pull requests look?", styles, { above: pages });
   const reviewer = await pick("Who should review your pull requests?", reviewers);
-  write("picks", JSON.stringify({ tests: picked, style, reviewer }));
+  const organize = await pick("Organize your folders?", tidying);
+  write("picks", JSON.stringify({ tests: picked, style, reviewer, organize }));
 
   const todo = [...picked, ...(style === "Skip" ? [] : ["Pull request style"]), ...(reviewer === "Skip" ? [] : [`${reviewer} reviews`])];
   const setting = () => {

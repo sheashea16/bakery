@@ -18,8 +18,9 @@ If the slides can't open, like on Windows or in the cloud, ask the same question
 
 1. Open the slides first, so the person has something to look at.
 2. Look through the project: what it does, how complex it is, what would hurt most if it broke, and which tests it already has.
-3. Recommend the tests from [this list](../bake/testing.md) that are worth it here. A simple project needs only a few. If `taste/testing.md` is already there, recommend its ticked tests and what should change. The slides also ask how their pull requests should look, and who should review them: Claude, Codex or Skip. Give `ask` the longest time limit you can, and run it again if it runs out.
+3. Recommend the tests from [this list](../bake/testing.md) that are worth it here. A simple project needs only a few. If `taste/testing.md` is already there, recommend its ticked tests and what should change. The slides also ask how their pull requests should look, and who should review them (Claude, Codex or Skip), and if you should organize the folders. Give `ask` the longest time limit you can, and run it again if it runs out.
 4. Set up what they picked. Check off each test, "Pull request style", and "Claude reviews" or "Codex reviews" when it's done.
 5. End with what is on, the links for the parts only they can do, and that `/bake` comes next. Put the links in the chat too.
+6. If they said yes to organizing, use `organize` last.
 
 One small pull request holds the list of tests as `taste/testing.md` and their pull request style, saved the way `pr-style` says. Every ticked GitHub test runs on every pull request from then on. If the project already fails one, say so instead of hiding it. The reviewer gets its own small pull request, and [this page](reviewers.md) says what each one needs. The links include the GitHub setting that blocks merging when tests fail.
