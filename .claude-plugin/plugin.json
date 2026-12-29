@@ -1,6 +1,6 @@
 {
   "name": "bakery",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "Turns a request into pull requests that are ready to review.",
   "author": { "name": "shea" },
   "license": "MIT",

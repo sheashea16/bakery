@@ -15,7 +15,7 @@ Read `MAP.md` before changing anything, and update it in the same pull request. 
 
 If the project has a `taste/` folder, follow the rules in it.
 
-If there is no `taste/testing.md` yet, ask which tests from [this list](testing.md) the person wants, and save it there. Run each ticked test where the list says.
+If there is no `taste/testing.md` yet, use the `setup` skill first. Run each ticked test where the list says.
 
 If the pull request gets review comments, check each one against the code. Fix the real problems, and say why you skipped the rest.
 
