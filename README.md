@@ -45,6 +45,8 @@ Start with:
 /setup
 ```
 
+![The setup slides, with made-up answers](docs/setup.png)
+
 Claude looks through your project and recommends tests from [this list](skills/bake/testing.md). A simple project gets a few, and a complex one gets more. You pick which ones to use, and Claude makes a small pull request that runs them on GitHub.
 
 If you skip this, `bake` does it the first time you use it.

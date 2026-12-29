@@ -5,14 +5,25 @@ description: Look through a project and recommend which tests it needs. Use when
 
 # setup
 
-Look through the project: what it does, how complex it is, what would hurt most if it broke, and which tests it already has.
+Start by showing this title in a code block:
 
-Show [this list](../bake/testing.md) by test name, with "(recommended)" next to the ones worth it here. A simple project needs only a few. Leave out the reasons unless the person asks.
+```
+██████╗  █████╗ ██╗  ██╗███████╗██████╗ ██╗   ██╗
+██╔══██╗██╔══██╗██║ ██╔╝██╔════╝██╔══██╗╚██╗ ██╔╝
+██████╔╝███████║█████╔╝ █████╗  ██████╔╝ ╚████╔╝
+██╔══██╗██╔══██║██╔═██╗ ██╔══╝  ██╔══██╗  ╚██╔╝
+██████╔╝██║  ██║██║  ██╗███████╗██║  ██║   ██║
+╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝   ╚═╝
+```
 
-Let the person choose, and save the list as `taste/testing.md` with their picks ticked. If that file is already there, only suggest what should change.
+Then look through the project: what it does, how complex it is, what would hurt most if it broke, and which tests it already has.
 
-Then use `pr-style` to ask how their pull requests should look.
+Ask one question at a time, each as its own slide. Use the question picker if there is one, or ask in the chat if not. Keep the words on a slide few.
 
-One small pull request holds what they picked, and every ticked GitHub test runs on every pull request from then on. If the project already fails one, say so instead of hiding it. Then give the person the link to the GitHub setting that blocks merging when tests fail, since only they can turn it on.
+1. **"Which tests should run?"** Tick boxes with the tests from [this list](../bake/testing.md) that are worth it here. A simple project needs only a few. Four fit on a slide, so use a second one if you need it. Name the rest of the list in the question, so the person can add one by typing it. Leave out the reasons unless they ask. If `taste/testing.md` is already there, only suggest what should change.
+2. **How should your pull requests look?** Use `pr-style` for this one.
+3. **"Who should review your pull requests?"** Claude, Codex or Skip. [This page](reviewers.md) says what each one needs.
 
-Also ask "Who should review your pull requests?", with the choices Claude, Codex and Skip. [This page](reviewers.md) says what each one needs. Set up their pick in its own small pull request, and give them links for the parts only they can do.
+End with a "You're set up." slide: what is on, the links for the parts only they can do, and that `/bake` comes next.
+
+One small pull request holds their picks, with the list of tests saved as `taste/testing.md`, and every ticked GitHub test runs on every pull request from then on. If the project already fails one, say so instead of hiding it. The reviewer gets its own small pull request. The links include the GitHub setting that blocks merging when tests fail.
