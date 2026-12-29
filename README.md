@@ -39,6 +39,8 @@ The first time you use `bake` in a project, it asks which tests you want:
 | Mutation | Breaks the changed code on purpose to see if a test notices |
 | Monkey testing | Claude uses the app, looks at whether everything is right, and tries to break it |
 
+They run on GitHub for every pull request, except monkey testing, which Claude does itself.
+
 Your picks are saved in `taste/testing.md`. To change them, edit that file or tell `/taste`.
 
 ## License
