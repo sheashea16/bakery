@@ -7,11 +7,11 @@
 
 A compiler for your taste.
 
-Trust your agents to write code the way you like it. Bakery is nine skills for Claude Code. You ask for something, and you get pull requests that are ready to review.
+Trust your agents to write code the way you like it. Bakery is ten skills for Claude Code. You ask for something, and you get pull requests that are ready to review.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/skills-dark.svg">
-  <img src="docs/skills-light.svg" alt="You, a trigger or a recipe start bake, which builds and tests it and opens a pull request for you to review. If there is a mistake, fix corrects it and remembers it. Bake follows your tests from setup, your rules from taste and your pull request look from pr-style. Any time, organize sorts your folders and glaze cleans up messy code." width="760">
+  <img src="docs/skills-light.svg" alt="You, a trigger or a recipe start bake, which builds and tests it and opens a pull request for you to review. Prep helps you think an idea through first. If there is a mistake, fix corrects it and remembers it. Bake follows your tests from setup, your rules from taste and your pull request look from pr-style. Any time, organize sorts your folders and glaze cleans up messy code." width="760">
 </picture>
 
 ## Install
@@ -36,6 +36,7 @@ Click one to read it.
 | Type this | What you get |
 | --- | --- |
 | [`/setup`](skills/setup/SKILL.md) | The [tests](skills/bake/testing.md) your project needs, running on GitHub, and [a reviewer](skills/setup/reviewers.md) if you want one |
+| [`/prep a blog for my site`](skills/prep/SKILL.md) | Your idea questioned, made smaller, and turned into a half-page plan for `bake` |
 | [`/bake add dark mode`](skills/bake/SKILL.md) | Pull requests that are tested and ready to review |
 | [`/fix the menu is cut off`](skills/fix/SKILL.md) | The mistake fixed, and a test or rule if it happens again |
 | [`/taste I like short commit messages`](skills/taste/SKILL.md) | A rule that `bake` follows from then on |
