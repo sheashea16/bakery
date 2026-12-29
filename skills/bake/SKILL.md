@@ -13,8 +13,6 @@ Turn the request into pull requests that are ready to review. Each one:
 
 If the project has a `taste/` folder, follow the rules in it.
 
-If there is no `taste/testing.md` yet, ask which tests the person wants: type checking, linting, regression, mutation, monkey testing, or all five. Use checkboxes if you can. Save [this list](testing.md) there with their picks ticked, and set up any the project is missing in a separate pull request.
-
-If nobody can answer, use type checking, linting and regression, and say so in the pull request.
+If there is no `taste/testing.md` yet, ask which tests from [this list](testing.md) the person wants, and save it there.
 
 Solve the real problem, not just the test. If you're stuck, say why.
