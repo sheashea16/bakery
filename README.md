@@ -45,7 +45,9 @@ Start with:
 /setup
 ```
 
-![The setup slides, with made-up answers](docs/setup.png)
+![The setup slides](docs/setup.png)
+
+On a Mac, the slides open in their own Terminal window. Anywhere else, Claude asks in the chat.
 
 Claude looks through your project and recommends tests from [this list](skills/bake/testing.md). A simple project gets a few, and a complex one gets more. You pick which ones to use, and Claude makes a small pull request that runs them on GitHub.
 
