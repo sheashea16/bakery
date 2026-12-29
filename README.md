@@ -16,7 +16,7 @@ A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far 
 - [`pr-style`](skills/pr-style/SKILL.md) lets you choose how your pull requests look.
 - [`organize`](skills/organize/SKILL.md) sorts your folders by feature, so Claude can find things without searching everywhere.
 - [`recipe`](skills/recipe/SKILL.md) turns a feature into one file you can reuse in any project.
-- [`trigger`](skills/trigger/SKILL.md) lets a label on a GitHub issue start Claude, which opens a pull request.
+- [`trigger`](skills/trigger/SKILL.md) starts Claude by itself when something happens, and you get a pull request.
 
 The larger version it replaces is on the [`full-version`](https://github.com/sheashea16/bakery/tree/full-version) branch.
 
@@ -80,17 +80,19 @@ Claude writes one file in your project's `recipes/` folder, always with the same
 
 To use it, drop the file in a chat in any project and say "bake this". To share it, send the file.
 
-## Your issues
+## Your triggers
 
-Set it up once per project:
+Say when Claude should start, and what it should do:
 
 ```
-/trigger
+/trigger when a customer complains, find a fix
+/trigger when my tests fail on main, fix them
+/trigger every Monday, look for bugs
 ```
 
-Then put the `bake` label on a GitHub issue. Claude works on it on GitHub, so your computer can be off, and opens a pull request for you to review. If it had to guess at something, the pull request says so.
+Claude sets it up once. From then on it runs on GitHub, so your computer can be off, and you get a pull request to review. [See an example](skills/trigger/example.yml).
 
-Only people who can change your project's code can start it. Read an issue from a stranger before you add the label, because Claude reads all of it.
+Anything that comes from your app, like a complaint, also needs a small change in the app to send it.
 
 ## License
 
