@@ -46,6 +46,10 @@ If you skip this, `bake` does it the first time you use it.
 
 Your picks are saved in `taste/testing.md`. To change them, edit that file or tell `/taste`.
 
+## Your pull requests
+
+`/setup` asks how you want your pull requests to look, and shows [an example of each style](skills/setup/pr-styles.md). Your pick is saved in `taste/pr-style.md`, and `bake` follows it.
+
 ## Your reviewer
 
 `/setup` also asks who should review your pull requests: Claude or Codex. You can skip it. [See what each one needs](skills/setup/reviewers.md).
