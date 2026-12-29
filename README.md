@@ -25,7 +25,7 @@ claude plugin install bakery@bakery
 
 Then open your project in Claude Code and type `/setup`. You pick your tests, how your pull requests look and who reviews them.
 
-![The setup slides](docs/setup.png)
+<img src="docs/setup.png" alt="The setup slides" width="600">
 
 On a Mac, these open in their own window. Anywhere else, Claude asks in the chat.
 
