@@ -7,16 +7,25 @@
 
 A compiler for your taste.
 
-A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has two skills:
+A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has three skills:
 
 - [`bake`](skills/bake/SKILL.md) turns a request into pull requests that are ready to review.
 - [`fix`](skills/fix/SKILL.md) fixes a mistake, and makes it hard to repeat if it keeps happening. It is based on [`correct`](https://github.com/cursor/plugins/tree/main/pstack/skills/correct) by Lauren Tan.
+- [`taste`](skills/taste/SKILL.md) saves how you like things as a rule.
 
 The larger version it replaces is on the [`full-version`](https://github.com/sheashea16/bakery/tree/full-version) branch.
 
 ## Your taste
 
-Put your own rules in a `taste/` folder in your project, one short file per rule, and `bake` follows them. The bakery comes with no rules, so the only ones are yours.
+Tell Claude what you like:
+
+```
+/taste I like short commit messages
+```
+
+It becomes a rule in your project's `taste/` folder, one short file per rule, and `bake` follows it.
+
+The first time, the folder is made for you with [one example](taste/example.md) that shows what a rule looks like. Claude skips the example, so the only rules are yours.
 
 ## License
 
