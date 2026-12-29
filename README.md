@@ -7,7 +7,7 @@
 
 A compiler for your taste.
 
-A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has six skills:
+A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far it has seven skills:
 
 - [`setup`](skills/setup/SKILL.md) looks through your project and recommends which tests it needs.
 - [`bake`](skills/bake/SKILL.md) turns a request into pull requests that are ready to review.
@@ -15,6 +15,7 @@ A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far 
 - [`taste`](skills/taste/SKILL.md) saves how you like things as a rule.
 - [`pr-style`](skills/pr-style/SKILL.md) lets you choose how your pull requests look.
 - [`organize`](skills/organize/SKILL.md) sorts your folders by feature, so Claude can find things without searching everywhere.
+- [`recipe`](skills/recipe/SKILL.md) turns a feature into one file you can reuse in any project.
 
 The larger version it replaces is on the [`full-version`](https://github.com/sheashea16/bakery/tree/full-version) branch.
 
@@ -65,6 +66,18 @@ Your pick is saved in `taste/pr-style.md`, and `bake` follows it. To change it l
 ## Your reviewer
 
 `/setup` also asks who should review your pull requests: Claude or Codex. You can skip it. [See what each one needs](skills/setup/reviewers.md).
+
+## Your recipes
+
+Turn something you built into a recipe:
+
+```
+/recipe the undo button
+```
+
+Claude writes one file in your project's `recipes/` folder, always with the same four parts, and leaves out anything private. [See an example](skills/recipe/example.md).
+
+To use it, drop the file in a chat in any project and say "bake this". To share it, send the file.
 
 ## License
 
