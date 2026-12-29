@@ -15,6 +15,10 @@ A Claude Code plugin that is being rebuilt smaller, one piece at a time. So far 
 
 The larger version it replaces is on the [`full-version`](https://github.com/sheashea16/bakery/tree/full-version) branch.
 
+## Your map
+
+`bake` keeps a `map/` folder in your project. It shows what the features are, which ones need each other, and where the code is, so Claude doesn't have to search the whole project. [See an example](skills/bake/map.md).
+
 ## Your taste
 
 Tell Claude what you like:
