@@ -29,6 +29,11 @@ const tidying = [
   { name: "Organize", about: "Sort the folders, then clean up the messiest code" },
   { name: "Skip", about: "Leave it as it is" },
 ];
+const releases = [
+  { name: "Together, when I say so", about: "Changes wait on a working branch" },
+  { name: "On every merge", about: "Each merge goes straight to the live site" },
+  { name: "Skip", about: "Decide later, or nothing to put live" },
+];
 
 const me = fileURLToPath(import.meta.url);
 const [command, room, ...words] = process.argv.slice(2);
@@ -125,9 +130,10 @@ async function show() {
   const style = await pick("How should your pull requests look?", styles, { above: pages });
   const reviewer = await pick("Who should review your pull requests?", reviewers);
   const tidy = await pick("Clean up your project?", tidying);
-  write("picks", JSON.stringify({ tests: picked, style, reviewer, tidy }));
+  const live = await pick("How should changes go live?", releases);
+  write("picks", JSON.stringify({ tests: picked, style, reviewer, tidy, live }));
 
-  const todo = [...picked, ...(style === "Skip" ? [] : ["Pull request style"]), ...(reviewer === "Skip" ? [] : [`${reviewer} reviews`])];
+  const todo = [...picked, ...(style === "Skip" ? [] : ["Pull request style"]), ...(reviewer === "Skip" ? [] : [`${reviewer} reviews`]), ...(live === "Skip" ? [] : ["Going live"])];
   const setting = () => {
     const did = (read("did") ?? "").split("\n");
     const now = todo.find((name) => !did.some(same(name)));
