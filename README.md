@@ -23,7 +23,7 @@ claude plugin marketplace add sheashea16/bakery
 claude plugin install bakery@bakery
 ```
 
-Then open your project in Claude Code and type `/setup`. You pick your tests, how your pull requests look and who reviews them.
+Then open your project in Claude Code and type `/setup`. You pick your tests, how your pull requests look, who reviews them and how changes go live.
 
 <img src="docs/setup.png" alt="The setup slides" width="600">
 
@@ -35,7 +35,7 @@ Click one to read it.
 
 | Type this | What you get |
 | --- | --- |
-| [`/setup`](skills/setup/SKILL.md) | The [tests](skills/bake/testing.md) your project needs, running on GitHub, and [a reviewer](skills/setup/reviewers.md) if you want one |
+| [`/setup`](skills/setup/SKILL.md) | The [tests](skills/bake/testing.md) your project needs, running on GitHub, [a reviewer](skills/setup/reviewers.md) if you want one, and [how changes go live](skills/setup/releases.md) |
 | [`/prep a blog for my site`](skills/prep/SKILL.md) | Your idea talked through until you both mean the same thing, and a short plan for `bake` |
 | [`/bake add dark mode`](skills/bake/SKILL.md) | Pull requests that are tested and ready to review |
 | [`/fix the menu is cut off`](skills/fix/SKILL.md) | The mistake fixed, and a test or rule if it happens again |
